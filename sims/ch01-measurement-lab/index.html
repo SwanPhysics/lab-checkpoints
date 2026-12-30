@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Measurement Lab (Lab Checkpoint)</title>
+<meta name="description" content="Enter your Measurement Lab data and calculations and get feedback on precision, significant figures and arithmetic.">
+<style>
+  :root { --brand:#1d3557; --accent:#0b5d97; --ink:#1a1a1a; --muted:#4a4f57; --panel:#f3f6fa; --line:#a9b4c2; --edge:#667385; --focus:#b35c00; --good:#1b6b3a; --bad:#a3201d; --note:#6b4a00; }
+  * { box-sizing:border-box; }
+  html { font-size:112.5%; }
+  body { margin:0; color:var(--ink); background:#fff; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; line-height:1.5; }
+  a { color:var(--accent); }
+  .skip { position:absolute; left:-9999px; top:0; background:#fff; color:var(--brand); padding:.5rem 1rem; z-index:5; }
+  .skip:focus { left:.5rem; top:.5rem; }
+  header.bar { background:var(--brand); color:#fff; padding:.9rem 1.25rem 1rem; }
+  header.bar a { color:#fff; display:inline-block; padding:.15rem 0; }
+  header.bar h1 { margin:.3rem 0 0; font-size:1.55rem; line-height:1.25; }
+  header.bar p { margin:.2rem 0 0; color:#dbe6f3; }
+  main { max-width:64rem; margin:0 auto; padding:1rem 1rem 3rem; }
+  h2 { color:var(--brand); font-size:1.3rem; margin:2rem 0 .5rem; }
+  h3, h4 { color:var(--brand); font-size:1.08rem; margin:0 0 .5rem; }
+  :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+  #a-r1 { max-width:32rem; }
+  .info div:focus-within > #i-date { outline:3px solid var(--focus) !important; outline-offset:2px; }
+  #i-date:focus { outline:3px solid var(--focus) !important; outline-offset:2px; }
+  header.bar :focus-visible { outline-color:#fff; }
+  .tables { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:1.5rem; align-items:start; }
+  .tables.even { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .measured table { table-layout:fixed; }
+  @media (max-width:52rem) { .tables.even { grid-template-columns:minmax(0,1fr); } .tables { grid-template-columns:minmax(0,1fr); } }
+  table { border-collapse:collapse; width:100%; }
+  caption { text-align:left; font-weight:700; color:var(--brand); padding:0 0 .4rem; }
+  th,td { border:1px solid var(--line); padding:.35rem .5rem; text-align:left; vertical-align:top; overflow-wrap:anywhere; }
+  thead th { background:var(--brand); color:#fff; }
+  tbody th { background:var(--panel); }
+  .num { width:2.6rem; text-align:center; }
+  .hint { display:block; font-weight:400; font-size:.86rem; color:var(--muted); }
+  input[type=text] { font:inherit; width:100%; max-width:11rem; min-height:2.4rem; padding:.25rem .5rem; border:2px solid var(--edge); border-radius:.3rem; background:#fff; color:var(--ink); }
+  select { font:inherit; min-height:2.4rem; max-width:100%; padding:.2rem .3rem; border:2px solid var(--edge); border-radius:.3rem; background:#fff; color:var(--ink); }
+  thead :focus-visible { outline-color:#fff; } thead .ferr { color:#fff; } thead label { display:block; }
+  input:disabled { background:#e6eaf0; border-style:dashed; }
+  select[aria-invalid=true], input[aria-invalid=true] { border:3px solid var(--bad); }
+  .ferr { display:block; font-size:.86rem; font-weight:700; color:var(--bad); }
+  .ferr:empty { display:none; } .ferr.later { color:var(--note); }
+  .q { border-top:1px solid var(--line); padding:1rem 0; }
+  .q p { margin:.4rem 0; }
+  .answers { display:flex; flex-wrap:wrap; gap:.75rem 2.5rem; margin-top:.6rem; }
+  .ans label { font-weight:700; }
+  .ans .row { display:flex; align-items:center; gap:.5rem; }
+  .ans input { width:10rem; }
+  math { font-size:1.15em; }
+  .eq { margin:.6rem 0 .6rem 1rem; }
+  .fb { border:1px solid var(--line); border-left-width:6px; border-radius:.3rem; padding:.55rem .75rem; margin:.7rem 0 0; background:#fff; font-size:.96rem; }
+  .fb p, .fb ul { margin:.3rem 0; } .fb ul { padding-left:1.2rem; }
+  .fb .tag { font-weight:700; }
+  .fb.ok { border-left-color:var(--good); } .fb.ok .tag { color:var(--good); }
+  .fb.fix { border-left-color:var(--bad); background:#fdf5f4; } .fb.fix .tag { color:var(--bad); }
+  .fb.carry, .fb.note { border-left-color:var(--note); background:#fdf9ee; } .fb.carry .tag, .notes b { color:var(--note); }
+  button { font:inherit; font-weight:700; min-height:2.75rem; padding:.45rem 1.1rem; border-radius:.4rem; border:2px solid var(--accent); background:#fff; color:var(--accent); cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; }
+  button:hover { border-color:var(--brand); }
+  .btns { display:flex; flex-wrap:wrap; gap:.6rem; margin:1rem 0; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:.5rem; padding:.9rem 1.1rem; margin:1rem 0; }
+  .panel h2 { margin-top:0; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .muted { color:var(--muted); font-size:.92rem; }
+  #plot svg { display:block; width:100%; height:auto; background:#fff; border:1px solid var(--line); }
+  [hidden] { display:none !important; }
+  @media (max-width:30rem) { html { font-size:100%; } .measured thead th { font-size:.88rem; } th,td { padding:.3rem .35rem; } .eq { margin-left:0; } }
+  textarea { font:inherit; width:100%; min-height:7.5rem; padding:.5rem; border:2px solid var(--edge); border-radius:.3rem; background:#fff; color:var(--ink); resize:vertical; }
+  .sa label { font-weight:700; display:block; margin-bottom:.3rem; }
+  .dev { display:flex; flex-wrap:wrap; gap:.6rem 1.25rem; margin:.3rem 0 .9rem; padding:.6rem .75rem; background:var(--panel); border:1px solid var(--line); border-radius:.3rem; } .dev label { font-weight:700; display:block; } .dev .row { display:flex; gap:.4rem; align-items:center; } .dev input[type=text] { width:6.5rem; } .dev > div { min-width:0; }
+  .part { border-top:3px solid var(--brand); margin-top:2.5rem; }
+  .prog { list-style:none; margin:.5rem 0; padding:0; } .prog li { padding:.3rem 0; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:.1rem 1rem; justify-content:space-between; }
+  .prog span { font-weight:700; font-size:.93rem; } .prog .ok { color:var(--good); } .prog .fix { color:var(--bad); } .prog .wait { color:var(--note); } .prog .none { color:var(--muted); }
+  .info { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr)); gap:.75rem 1.25rem; margin:1rem 0; } .info label { font-weight:700; display:block; } .info input { max-width:none; width:100%; font:inherit; min-height:2.4rem; padding:.25rem .5rem; border:2px solid var(--edge); border-radius:.3rem; background:#fff; color:var(--ink); }
+  .up { font-size:.92rem; }
+  #report { font-variant-ligatures:none; font-feature-settings:"calt" 0, "liga" 0, "clig" 0; border:2px solid var(--brand); border-radius:.4rem; padding:1rem 1.25rem; margin:1.5rem 0; background:#fff; }
+  #report h2 { margin-top:.2rem; } #report h3 { margin:1.1rem 0 .4rem; } #report table { font-size:.88rem; margin-bottom:.6rem; } #report th, #report td { padding:.2rem .4rem; overflow-wrap:break-word; } #report caption { font-size:.95rem; }
+  #report .devs { margin:.1rem 0 .8rem; font-size:.9rem; }
+  #report .written { white-space:pre-wrap; overflow-wrap:anywhere; border-left:3px solid var(--line); padding-left:.7rem; margin:.3rem 0 .9rem; }
+  #report .code { border-top:2px solid var(--line); margin-top:1.2rem; font-size:.82rem; } .mono { font-family:Consolas,Menlo,"Courier New",monospace; overflow-wrap:anywhere; word-break:break-all; font-size:.8rem; }
+  .rgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(20rem,100%),1fr)); gap:.4rem 1.25rem; align-items:start; }
+  @media (max-width:30rem) { #report { padding:.6rem; } #report table { font-size:.8rem; } #report th, #report td { padding:.2rem .2rem; } }
+  @media print {
+    @page { margin:1.5cm; }
+    .noprint, header.bar a, .skip { display:none !important; } header.bar { background:#fff; color:#000; padding:0; } header.bar p { color:#000; }
+    body { font-size:10pt; } main { padding:0; max-width:none; } thead th { background:#ddd; color:#000; } .fb, tr, svg, caption { break-inside:avoid; }
+    body.reporting header.bar, body.reporting main > *:not(#report) { display:none !important; }
+    body.reporting #report { border:0; padding:0; margin:0; } body.reporting #report table { font-size:9pt; break-inside:avoid; } #report h3, #report .ask { break-after:avoid; } #report .code { break-inside:avoid; font-size:8pt; } .mono { font-size:7.5pt; }
+    #report .rgrid { grid-template-columns:1fr 1fr; } #report .rgrid > div { break-inside:avoid; } #report .devs { font-size:8.5pt; } #report th, #report td { padding:1.5pt 4pt; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the lab form</a>
+<header class="bar">
+  <a href="../../">&larr; All lab checkpoints</a>
+  <h1>Measurement Lab</h1>
+  <p>OpenStax College Physics 2e, Section 1.3 · Accuracy, Precision, and Significant Figures</p>
+</header>
+<main id="main" tabindex="-1">
+<noscript><p><strong>This page needs JavaScript to check your work.</strong></p></noscript>
+
+<h2>Before you start</h2>
+<p>Record your measurements and work your calculations <strong>on paper first</strong>. Then enter your values here <strong>exactly as you wrote them</strong>, including any zeros at the end. You’ll scan that paper and turn it in with your report, so write down every reading and show your work.</p>
+<p>For every kind of measurement, choose the device you used and enter its <strong>minimum increment</strong>: the smallest step it can show or that is marked on it. Look closely at the device itself to find it. On a ruler or measuring tape, you may estimate one more digit between the marks. If you do, do it for every reading with that device.</p>
+<p>Each part has its own <strong>Check</strong> button. You’ll get less help as you go, because the later tables use the same skills:</p>
+<ul>
+  <li><strong>Part 1, Table 2a and the Data Analysis questions:</strong> the first check gives general guidance; later checks point to specific entries.</li>
+  <li><strong>Table 2b:</strong> general guidance only.</li>
+  <li><strong>Tables 3a and 3b:</strong> general guidance on your measuring devices. For the rest, you’ll only be told whether something needs another look.</li>
+</ul>
+<p>Don’t change a measurement just to pass a check. If you think a reading is wrong, measure again and record the new value on paper too.</p>
+
+<section class="panel noprint" aria-labelledby="h-prog">
+  <h2 id="h-prog" tabindex="-1">Your progress</h2>
+  <ul class="prog" id="prog"></ul>
+  <p class="muted" id="saved"></p>
+</section>
+
+<form id="form-p1" class="part" novalidate autocomplete="off">
+  <h2 id="h-p1" tabindex="-1">Measurement Part 1: Time</h2>
+  <div id="dev-time"></div><div id="fb-dev"></div>
+  <div class="tables">
+    <div>
+      <table id="t1a">
+        <caption>Table 1a: Single Beat Time Measurements</caption>
+        <thead><tr><th scope="col" class="num">#</th><th scope="col">Measured Time (s)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div id="fb-m"></div><div id="fb-avgA"></div>
+    </div>
+    <div>
+      <table id="t1b">
+        <caption>Table 1b: 10 Beat Time Measurements</caption>
+        <thead><tr><th scope="col" class="num">#</th><th scope="col">10 Beat Measured Time (s)</th><th scope="col">Single Beat Time (s) <span style="font-weight:400">10 beat time ÷ 10</span></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div id="fb-t"></div><div id="fb-s"></div><div id="fb-avgB"></div>
+    </div>
+  </div>
+
+  <h3 style="font-size:1.2rem;margin-top:1.75rem">Data Analysis Part 1: Time</h3>
+  <div class="q" role="group" aria-labelledby="q1">
+    <h4 id="q1">1. Copy your average times</h4>
+    <p><i>T</i><sub>A</sub> is your average time per beat from measuring single beats. <i>T</i><sub>B</sub> is your average time per beat from measuring 10 beats. Copy the <strong><em>intermediate</em></strong> values (the ones with a couple of extra decimal places).</p>
+    <div class="answers" id="a-q1"></div><div id="fb-q1"></div>
+  </div>
+  <div class="q" role="group" aria-labelledby="q2">
+    <h4 id="q2">2. Calculate the “true” time</h4>
+    <p>The digital metronome was set at <span class="bpm"></span> beats per minute. Convert the frequency <i>f</i> = <span class="bpm"></span> beats/minute to a time in <strong>seconds</strong>. Time (or period) is the reciprocal of frequency. You still must convert minutes to seconds:</p>
+    <div class="eq"><math displaystyle="true"><msub><mi>T</mi><mtext>true</mtext></msub><mo>=</mo><mfrac><mn>1</mn><mi>f</mi></mfrac><mo>=</mo><mfrac><mrow><mn>1</mn><mtext>&nbsp;min</mtext></mrow><mrow><mn class="bpm"></mn><mtext>&nbsp;beats</mtext></mrow></mfrac></math></div>
+    <div class="answers" id="a-q2"></div><div id="fb-q2"></div>
+  </div>
+  <div class="q" role="group" aria-labelledby="q3">
+    <h4 id="q3">3. Percent difference between <i>T</i><sub>A</sub> and <i>T</i><sub>true</sub></h4>
+    <p>The percent difference between two values, <i>X</i> and <i>Y</i>, is:</p>
+    <div class="eq"><math displaystyle="true"><mi>PD</mi><mo>=</mo><mfrac><mrow><mo>|</mo><mi>X</mi><mo>−</mo><mi>Y</mi><mo>|</mo></mrow><mrow><mo>(</mo><mfrac><mrow><mi>X</mi><mo>+</mo><mi>Y</mi></mrow><mn>2</mn></mfrac><mo>)</mo></mrow></mfrac><mo>×</mo><mn>100</mn><mo>%</mo></math></div>
+    <p class="muted">Which value is <i>X</i> and which is <i>Y</i> does not matter.</p>
+    <div class="answers" id="a-q3"></div><div id="fb-q3"></div>
+  </div>
+  <div class="q" role="group" aria-labelledby="q4">
+    <h4 id="q4">4. Percent difference between <i>T</i><sub>B</sub> and <i>T</i><sub>true</sub></h4>
+    <div class="answers" id="a-q4"></div><div id="fb-q4"></div>
+  </div>
+</form>
+<div id="out-p1"></div>
+
+<section aria-label="Part 1 short answer">
+  <div class="q sa"><h3>Short answer</h3>
+    <label for="sa1">Which of your measured values is closer to the true value? Explain if this is what you expect. Explain why one measurement may have been better than the other.</label><p class="hint" id="h-sa1">Use your numbers to support your answer. This page doesn’t check short answers; your instructor will read them.</p>
+    <textarea id="sa1" aria-describedby="h-sa1"></textarea></div>
+</section>
+
+<form id="form-t2a" class="part" novalidate autocomplete="off">
+  <h2 id="h-t2a" tabindex="-1">Measurement Part 2: Table Tennis Ball</h2>
+  <p>Choose the unit you measured in at the top of each table, as you wrote it on paper. If you measured in meters, choose <b>m</b> and use only the meters column.</p>
+  <h3>Table 2a: Table Tennis Ball</h3>
+  <div class="tables even measured" id="tables-t2a"></div>
+  <div id="fb-t2a-all"></div>
+</form>
+<div id="out-t2a"></div>
+
+<form id="form-t2b" class="part" novalidate autocomplete="off">
+  <h2 id="h-t2b" tabindex="-1">Measurement Part 2: Ball-Pit Ball</h2>
+  <p>The skills are the same as in Table 2a. This time, checks give general guidance only.</p>
+  <h3>Table 2b: Ball-Pit Ball</h3>
+  <div class="tables even measured" id="tables-t2b"></div>
+  <div id="fb-t2b-all"></div>
+</form>
+<div id="out-t2b"></div>
+
+<form id="form-e2" class="part" novalidate autocomplete="off">
+  <h2 id="h-e2" tabindex="-1">Data Analysis Part 2: Table Tennis and Ball-Pit Balls</h2>
+  <div class="q" role="group" aria-labelledby="r1"><h3 id="r1">1. Copy your average diameters and circumferences</h3>
+    <p>Copy the <strong><em>intermediate</em></strong> values (with a couple of extra digits) from Table 2a and Table 2b.</p>
+    <div class="answers" id="a-r1"></div><div id="fb-r1"></div></div>
+  <div class="q" role="group" aria-labelledby="r2"><h3 id="r2">2. Calculate each circumference</h3>
+    <p>Use the <strong><em>intermediate</em></strong> average diameters: <i>C</i><sub>calc</sub> = π<i>d</i>. Your answer shouldn’t be less precise than your measured diameters: report the same number of significant figures as those measurements, or one more.</p>
+    <div class="answers" id="a-r2"></div><div id="fb-r2"></div></div>
+  <div class="q" role="group" aria-labelledby="r3"><h3 id="r3">3. Percent differences between measured and calculated circumferences</h3>
+    <p>Use the percent difference formula from Data Analysis Part 1: compare <i>C</i><sub>tt</sub> with <i>C</i><sub>tt,calc</sub>, then <i>C</i><sub>bp</sub> with <i>C</i><sub>bp,calc</sub>.</p>
+    <div class="answers" id="a-r3"></div><div id="fb-r3"></div></div>
+  <div class="q" role="group" aria-labelledby="r4"><h3 id="r4">4. Percent error for the table tennis ball</h3>
+    <p>Assume the expected or “true” circumference of a table tennis ball is <i>C</i><sub>tt,E</sub> = <span id="cE"></span> cm. For measured value <i>M</i> = <i>C</i><sub>tt</sub> and true value <i>T</i> = <i>C</i><sub>tt,E</sub>, the percent error is:</p>
+    <div class="eq"><math displaystyle="true"><mi>δ</mi><mo>=</mo><mrow><mo>|</mo><mfrac><mrow><mi>M</mi><mo>−</mo><mi>T</mi></mrow><mi>T</mi></mfrac><mo>|</mo></mrow><mo>×</mo><mn>100</mn><mo>%</mo></math></div>
+    <div class="answers" id="a-r4"></div><div id="fb-r4"></div>
+    <p>Your results for <i>PD</i><sub>tt</sub> and δ<sub>tt</sub> should be close. If they’re not, <strong>find</strong> and <strong>fix</strong> your mistakes.</p></div>
+</form>
+<div id="out-e2"></div>
+
+<form id="form-t3a" class="part" novalidate autocomplete="off">
+  <h2 id="h-t3a" tabindex="-1">Measurement Part 3: Small Bamboo Hoop</h2>
+  <p>For these last two tables, checks give general guidance on your measuring devices. For everything else, they only tell you whether something needs another look. Finding it is up to you.</p>
+  <h3>Table 3a: Small Bamboo Hoop</h3>
+  <div class="tables even measured" id="tables-t3a"></div>
+  <div id="fb-t3a-all"></div>
+</form>
+<div id="out-t3a"></div>
+
+<form id="form-t3b" class="part" novalidate autocomplete="off">
+  <h2 id="h-t3b" tabindex="-1">Measurement Part 3: Large Bamboo Hoop</h2>
+  <h3>Table 3b: Large Bamboo Hoop</h3>
+  <div class="tables even measured" id="tables-t3b"></div>
+  <div id="fb-t3b-all"></div>
+</form>
+<div id="out-t3b"></div>
+
+<form id="form-p4" class="part" novalidate autocomplete="off">
+  <h2 id="h-p4" tabindex="-1">Data Analysis Part 4: All the Circles!</h2>
+  <p>In Excel or Google Sheets, graph <strong>circumference</strong> (vertical axis) against <strong>diameter</strong> (horizontal axis) using the average values from Tables 2a, 2b, 3a and 3b. Your graph needs:</p>
+  <ul><li>four data points, each labeled</li><li>a title, and axis titles with units</li><li>axis scales that spread the data across the graph</li><li>a trend line that represents all the data, with its slope</li></ul>
+  <p>Slope is rise over run. Your spreadsheet can find it for you:</p>
+  <div class="eq"><math displaystyle="true"><mi>m</mi><mo>=</mo><mfrac><mrow><mi mathvariant="normal">Δ</mi><mi>C</mi></mrow><mrow><mi mathvariant="normal">Δ</mi><mi>d</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><msub><mi>C</mi><mtext>final</mtext></msub><mo>−</mo><msub><mi>C</mi><mtext>initial</mtext></msub></mrow><mrow><msub><mi>d</mi><mtext>final</mtext></msub><mo>−</mo><msub><mi>d</mi><mtext>initial</mtext></msub></mrow></mfrac></math></div>
+  <p>Both axes are in meters, so this slope has no units.</p>
+  <div class="answers" id="a-g1"></div><div id="fb-g1"></div>
+</form>
+<div id="out-p4"></div>
+<section aria-label="Final short answers">
+  <div class="q sa"><h3>Short answer questions</h3>
+    <label for="sa2">1. What quantity does the slope of the trend line represent? Here’s a big hint: C = πd</label><p class="hint" id="h-sa2">Compare it with the slope you found. This page doesn’t check short answers; your instructor will read them.</p>
+    <textarea id="sa2" aria-describedby="h-sa2"></textarea></div>
+  <div class="q sa">    <label for="sa3">2. Overall, were your results close to actual and expected values? Recall that every measurement has some uncertainty and some discrepancy. What are some sources of discrepancies in your measurements?</label><p class="hint" id="h-sa3">Use your numbers to support your answer. This page doesn’t check short answers; your instructor will read them.</p>
+    <textarea id="sa3" aria-describedby="h-sa3"></textarea></div>
+</section>
+
+<section class="part noprint" aria-labelledby="h-submit">
+  <h2 id="h-submit" tabindex="-1">Submit your lab in Canvas</h2>
+  <p>Turn in three things, all in the <strong>same</strong> Canvas submission:</p>
+  <ol>
+    <li><strong>Your PDF report</strong>, made with the button below.</li>
+    <li><strong>A scan of your paper</strong>: all your raw data tables, and your handwritten work for the unit conversions, averages, <i>T</i><sub>true</sub>, percent differences, calculated circumferences and percent error. A scanning app on your phone works well. Check that every page is readable.</li>
+    <li><strong>Your graph</strong> from Excel or Google Sheets. In Sheets, use File, then Download, to get an Excel file.</li>
+  </ol>
+  <h3>Your report</h3>
+  <div class="info">
+    <div><label for="i-name">Your name (required)</label><input type="text" id="i-name" aria-required="true" autocomplete="name"><span class="ferr" id="e-i-name"></span></div>
+    <div><label for="i-partners">Lab partners</label><input type="text" id="i-partners" autocomplete="off"></div>
+    <div><label for="i-section">Course section</label><input type="text" id="i-section" autocomplete="off"></div>
+    <div><label for="i-date">Lab date</label><input type="date" id="i-date"></div>
+  </div>
+  <div id="ready"></div>
+  <p>The report opens your browser’s print window. Choose <strong>Save as PDF</strong> as the printer or destination.</p>
+  <div class="btns"><button type="button" class="primary" id="make">Create my PDF report</button><button type="button" id="csv">Download my data (CSV)</button></div>
+  <h3>When you’re finished</h3>
+  <p>Your entries, including your name, stay in this browser until you erase them. On a shared computer, erase them after you’ve submitted your lab.</p>
+  <div class="btns"><button type="button" id="erase">Erase my work</button></div>
+  <div class="panel" id="confirm" hidden><p id="ctext">Erase every entry, short answer and check in this lab? This can’t be undone.</p><div class="btns"><button type="button" id="yes" aria-describedby="ctext">Yes, erase everything</button><button type="button" id="no">No, keep my work</button></div></div>
+</section>
+<section id="report" aria-labelledby="rep-h" hidden></section>
+<div id="status" class="sr" role="status"></div>
+</main>
+
+<script>
+"use strict";
+/* ===== INSTRUCTOR SETTINGS =====================================================
+   BPM: the metronome setting, typed with its significant figures (in quotes).
+   PD_DEC: preferred decimal places in a percent difference.
+   PD_DEC_MAX: most decimal places accepted; between the two, students get a note.
+   DEVICES: minimum increment of each measuring device.
+   HELP: how much help each measurement table gives.
+   BALL: expected table tennis ball size.                                        */
+const BPM = "42.00";
+const PD_DEC = 1;
+const PD_DEC_MAX = 4;
+const HELP = { t2a: "full", t2b: "general", t3a: "minimal", t3b: "minimal" };   // feedback for each table: full, general or minimal
+const DEVICES = {                          // minimum increments used to assess the work: mm for lengths, s for time. Students never see these.
+  cal: { name: "Digital calipers", low: "calipers", inc: 0.1, estimate: 0 },
+  rul: { name: "Ruler or meterstick", low: "ruler", inc: 1, estimate: 1 },      // estimate: extra digits students may read between marks
+  tape: { name: "Measuring tape", low: "measuring tape", inc: 1, estimate: 1 },
+  phone: { name: "Phone stopwatch or timer", low: "phone", inc: 0.01, also: [0.1, 0.001] },   // also: accepted, with a note
+  sw: { name: "Stopwatch", low: "stopwatch", inc: 0.01, also: [0.1, 0.001] }
+};
+const BALL = { d: 0.0400, c: 0.12566 };   // expected table tennis ball size in meters: used only to spot wrong units and odd readings
+/* ============================================================================== */
+
+const N = 10, K = 4, EPS = 1e-12, B2 = 6;
+const TRUE = 60 / Number(BPM);
+const TRUE_DEC = 3 - Math.floor(Math.log10(TRUE));       // decimals that give 4 sig figs
+const TRUE_R = Number(TRUE.toFixed(TRUE_DEC));
+const range = n => Array.from({ length: n }, (_, i) => i + 1);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const CE_M = String(BALL.c);
+const TA = "<i>T</i><sub>A</sub>", TB = "<i>T</i><sub>B</sub>", TT = "<i>T</i><sub>true</sub>";
+
+/* ---------- fields ---------- */
+const F = {};   // id -> {label (HTML), plain, unit, sec}
+const add = (id, sec, label, unit, plain) => { F[id] = { sec, label, unit, plain: plain || label }; };
+add("time-v", "dev", "Timing device", "unit"); add("time-n", "dev", "Minimum increment", "s");
+range(N).forEach(i => add("m" + i, "m", "Measurement " + i, "s"));
+add("ia", "avgA", "Average Time (intermediate)", "s");
+add("fa", "avgA", "Average Time", "s");
+range(K).forEach(i => { add("t" + i, "t", "10 beat time " + i, "s"); add("s" + i, "s", "Single beat time " + i, "s"); });
+add("ib", "avgB", "Average Single Beat Time (intermediate)", "s");
+add("fb", "avgB", "Average Single Beat Time", "s");
+add("ta", "q1", TA, "s", "T_A"); add("tb", "q1", TB, "s", "T_B"); add("tt", "q2", TT, "s", "T_true");
+add("pa", "q3", "<i>PD</i><sub>A</sub>", "%", "PD_A"); add("pb", "q4", "<i>PD</i><sub>B</sub>", "%", "PD_B");
+const QTY = { d: { name: "Diameter", low: "diameter" }, c: { name: "Circumference", low: "circumference" } };
+/* tool: the device the handout asks for. range: believable diameters in meters, kept wide. */
+const OBJ = {
+  t2a: { tab: "Table 2a", obj: "table tennis ball", ab: "TT", tool: { d: "cal", c: "tape" }, range: [BALL.d / 2, BALL.d * 2] },
+  t2b: { tab: "Table 2b", obj: "ball-pit ball", ab: "BP", tool: { d: "cal", c: "tape" }, range: [0.03, 0.15] },
+  t3a: { tab: "Table 3a", obj: "small bamboo hoop", ab: "SH", tool: { d: "rul", c: "tape" }, range: [0.04, 1.5] },
+  t3b: { tab: "Table 3b", obj: "large bamboo hoop", ab: "LH", tool: { d: "rul", c: "tape" }, range: [0.04, 2] }
+};
+const UNITS = { mm: { f: 0.001, shift: 3, per: 1000 }, cm: { f: 0.01, shift: 2, per: 100 }, m: { f: 1, shift: 0, per: 1 } };
+const SEC = { dev: "Timing device", m: "Table 1a measurements", avgA: "Table 1a averages", t: "Table 1b 10 beat times", s: "Table 1b single beat times", avgB: "Table 1b averages", q1: "Question 1, average times", q2: "Question 2, true time", q3: "Question 3, percent difference A", q4: "Question 4, percent difference B",
+  r1: "Question 1, average diameters and circumferences", r2: "Question 2, calculated circumferences", r3: "Question 3, percent differences", r4: "Question 4, percent error", g1: "Slope of the trend line" };
+Object.keys(OBJ).forEach(k => Object.keys(QTY).forEach(q => {
+  const p = `${k}-${q}`, { name, low } = QTY[q], { tab, ab } = OBJ[k], put = (id, sec, label, unit) => { add(p + id, p + sec, label, unit); F[p + id].q = p; };
+  SEC[p + "D"] = `${tab} ${low} device`; SEC[p + "O"] = `${tab} ${low} measurements`; SEC[p + "M"] = `${tab} ${low}s in meters`; SEC[p + "A"] = `${tab} ${low} averages`;
+  put("v", "D", name + " device", "unit"); put("n", "D", name + " minimum increment", "inc"); put("w", "D", name + " minimum increment unit", "unit");
+  put("u", "O", name + " unit", "unit");
+  range(B2).forEach(i => { put("o" + i, "O", `${name} ${i}`, "len"); put("m" + i, "M", `${name} ${i} in meters`, "m"); });
+  put("i", "A", `${ab} ${name} Average (intermediate)`, "m"); put("f", "A", `${ab} ${name} Average`, "m");
+}));
+const V = (v, sub) => `<i>${v}</i><sub>${sub}</sub>`;
+add("dtt", "r1", V("d", "tt"), "m", "d_tt"); add("dbp", "r1", V("d", "bp"), "m", "d_bp"); add("ctt", "r1", V("C", "tt"), "m", "C_tt"); add("cbp", "r1", V("C", "bp"), "m", "C_bp");
+add("ktt", "r2", V("C", "tt,calc"), "m", "C_tt,calc"); add("kbp", "r2", V("C", "bp,calc"), "m", "C_bp,calc");
+add("ptt", "r3", V("PD", "tt"), "%", "PD_tt"); add("pbp", "r3", V("PD", "bp"), "%", "PD_bp"); add("err", "r4", "δ<sub>tt</sub>", "%", "percent error_tt");
+add("sl", "g1", "<i>m</i>", "none", "slope m");
+const unitOf = id => F[id].unit === "len" ? $(F[id].q + "u").value : F[id].unit === "inc" ? $(F[id].q + "w").value : F[id].unit;
+const idsOf = sec => Object.keys(F).filter(id => F[id].sec === sec && !(F[id].unit === "len" && $(id).disabled));
+
+/* ---------- reading an entry: digits are kept as typed ---------- */
+function parse(raw, unit) {
+  let s = String(raw).trim().replace(/\s+/g, " ");
+  if (unit === "unit") return s ? { v: 0, dec: 0, sf: 0, s } : { err: "Choose one" };
+  if (!s) return { err: "Blank" };
+  const typed = s.match(/ ?(mm|cm|m)$/i);
+  if (typed && unit in UNITS) { if (typed[1].toLowerCase() !== unit) return { err: `This column is in ${unit}` }; s = s.slice(0, -typed[0].length); }
+  s = unit === "%" ? s.replace(/ ?%$/, "") : s.replace(/ ?(s|sec|secs|seconds?)\.?$/i, "");
+  if (/^\d+:\d/.test(s)) return { err: "Enter seconds only, without the minutes part (no colon)" };
+  if (/^[-−+]/.test(s)) return { err: "Enter a positive number, without a sign" };
+  if (/^\d+,\d+$/.test(s)) return { err: "Use a decimal point, not a comma" };
+  if (!/^(\d+\.?\d*|\.\d+)$/.test(s)) return { err: "Enter just one number, such as 7.5" };
+  const frac = (s.split(".")[1] || "");
+  if (frac.length > 11) return { err: "Too many digits; keep 11 decimal places or fewer" };
+  const v = Number(s);
+  if (v === 0 && unit !== "%") return { err: "This can’t be zero" };
+  const digits = s.replace(".", "").replace(/^0+/, "");
+  return { v, dec: frac.length, sf: digits.length, s };
+}
+
+/* ---------- comparisons ---------- */
+const ulp = e => Math.pow(10, -e.dec);
+const rounds = (e, ref) => Math.abs(e.v - ref) <= 0.5 * ulp(e) + EPS;            // correctly rounded (ties either way)
+const chopped = (e, ref) => Math.abs(e.v - ref) < ulp(e) - EPS;                   // off by less than one in the last digit
+const near = (e, ref) => Math.abs(e.v - ref) <= 0.5 * ulp(e) + 0.01 * Math.abs(ref) + EPS;
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+const median = a => { const b = [...a].sort((x, y) => x - y), n = b.length; return n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2; };
+const pdiff = (x, y) => Math.abs(x - y) / ((x + y) / 2) * 100;
+const places = n => (n === 0 ? "no" : n) + " decimal place" + (n === 1 ? "" : "s");
+function usualDec(list) {                                   // most common decimals; a tie goes to the finer reading
+  const c = {}; list.forEach(e => c[e.dec] = (c[e.dec] || 0) + 1);
+  return Number(Object.keys(c).sort((a, b) => c[b] - c[a] || b - a)[0]);
+}
+const goodInter = (e, ref, d) => chopped(e, ref) && (e.dec >= d + 2 || (e.dec >= d && Math.abs(e.v - ref) < EPS));
+
+/* ---------- general feedback (first check): the rule, not the entry ---------- */
+const GENERAL = {
+  consistent: "<b>Precision:</b> these measurements don’t all have the same precision. Every reading from the same instrument has the same number of decimal places, and a zero at the end counts. A display that reads 7.50 is recorded as 7.50, not 7.5.",
+  instrument: "<b>Precision:</b> your readings don’t fit the smallest step your device can show. Compare the number of decimal places you recorded with the display.",
+  inc: "<b>Minimum increment:</b> check this against the device. On a digital display, it’s the smallest change you can see in the last digit. On a scale, it’s the distance between two neighboring marks. Check its unit too.",
+  device: "<b>Device:</b> check the device you chose. Think about how you made this measurement, and whether that device can do it.",
+  divide: "<b>Precision:</b> check the number of digits. The 10 in “10 beats” is an exact count, so it doesn’t limit precision. A measurement divided by an exact number keeps the same number of <em>significant figures</em>.",
+  inter: "<b>Precision:</b> check the intermediate average. It should carry a couple more decimal places than the values you averaged, so rounding doesn’t build up in later calculations.",
+  final: "<b>Precision:</b> check the final average. It is rounded to the same number of decimal places as the values you averaged.",
+  sf4: "<b>Precision:</b> check your significant figures. This answer needs 4. Zeros in front of a number don’t count; zeros at the end after a decimal point do.",
+  pd: `<b>Precision:</b> check the number of decimal places. Report percent values to ${places(PD_DEC)}, such as 2.3%.`,
+  round: "<b>Rounding:</b> check how you rounded. Look at the first digit you drop: 5 or more rounds up, less than 5 stays.",
+  calc: "<b>Calculation:</b> something here doesn’t match the values you entered. Work it again with your calculator, and check that you copied each number correctly.",
+  copy: "<b>Copying:</b> compare these with your tables. Use the <em>intermediate</em> averages here, and check which one is " + TA + " and which is " + TB + "."
+};
+const GENERAL_T = {
+  consistent: "<b>Precision:</b> these measurements don’t all have the same precision. Every reading from the same instrument has the same number of decimal places, and a zero at the end counts. A display that reads 7.50 is recorded as 7.50, not 7.5.",
+  instrument: "<b>Precision:</b> your readings don’t fit the smallest step your device can show. Compare the number of decimal places you recorded with the device’s display or marks.",
+  unit: "<b>Unit:</b> these are unlikely sizes for this object. Check the unit you chose and the decimal points, and check that diameter and circumference aren’t switched.",
+  conv: "<b>Conversion:</b> at least one value in meters doesn’t match its measurement. Recall that 10.0 mm = 1.00 cm = 0.0100 m.",
+  convert: "<b>Precision:</b> check the number of digits. Converting units doesn’t change the actual quantity or its precision, so the value in meters keeps the same number of <em>significant figures</em>. Zeros at the end count."
+};
+const GENERAL_E = {
+  copy: "<b>Copying:</b> compare these with Tables 2a and 2b. Use the <em>intermediate</em> averages, and check that each value belongs to the right ball and the right quantity.",
+  circ: "<b>Calculation:</b> check your calculated circumferences. Each one is π times the diameter of the <em>same</em> ball. Use the π key on your calculator.",
+  sfm: "<b>Precision:</b> check the number of digits. A calculated value shouldn’t be less precise than the measurements behind it, or claim much more precision than they have. Count the significant figures in your measured diameters."
+};
+const GENERAL_G = {
+  slope: "<b>Slope:</b> this doesn’t match your table averages. Check the four points in your spreadsheet, and check which quantity is on each axis.",
+  slopesf: "<b>Precision:</b> report more digits. Your measurements support at least 3 significant figures."
+};
+const CARRY = "This follows from an earlier value that needs attention. Fix that one first, then work this again.";
+
+/* ---------- the assessment: E = {id: parsed entry} ---------- */
+function toolkit(E) {
+  const R = {}; Object.keys(E).forEach(id => R[id] = { issues: [], carry: false });
+  const notes = {};
+  const flag = (id, type, direct) => R[id].issues.push({ type, direct });
+  const ok = id => !R[id].issues.length && !R[id].carry;
+  const note = (sec, general, direct) => (notes[sec] = notes[sec] || []).push({ general, direct });
+
+  /* measurements: same decimals throughout */
+  function readings(ids, tool, allowed) {                       // allowed: decimal places that suit the device
+    const d = usualDec(ids.map(id => E[id])), low = Math.min(...allowed), fits = allowed.includes(d);
+    ids.forEach(id => {
+      const e = E[id];
+      if (!fits) {
+        if (allowed.includes(e.dec)) return;
+        flag(id, "instrument", e.dec < low ? `These readings stop before the smallest step the ${tool} can show, so digits are missing. If you didn’t write down every digit, measure again rather than adding zeros.` : `These readings have more decimal places than the ${tool} can show. Check what you actually read.`);
+        return;
+      }
+      if (e.dec < d) flag(id, "consistent", `${e.s} has ${places(e.dec)}, but most of your readings have ${d}. If the ${tool} showed ${e.s.replace(/\.$/, "")}${e.dec ? "" : "."}${"0".repeat(d - e.dec)}, enter it that way. If you didn’t write down the last digit, measure again rather than guess.`);
+      if (e.dec > d) flag(id, "consistent", `${e.s} has ${places(e.dec)}, but most of your readings have ${d}. Check what the ${tool} showed; every reading from it should have the same number of decimal places.`);
+    });
+    return d;
+  }
+  const outliers = (ids, sec, tol) => {
+    const md = median(ids.map(id => E[id].v)), far = ids.filter(id => Math.abs(E[id].v / md - 1) > tol);
+    if (far.length) {
+      const tail = " Check it against your paper. Don’t change a measurement just because it looks different; if you suspect a mistake, measure again.";
+      note(sec, "At least one reading is far from the others." + tail, far.map(id => `${F[id].label} (${E[id].s} ${unitOf(id)})`).join(", ") + (far.length > 1 ? " are" : " is") + " far from your other readings." + tail);
+    }
+  };
+  /* averages. vals: exact values; own: the values the student actually has in the column */
+  function averages(inter, fin, vals, own, d, src, what, unit, hint) {
+    const n = vals.length, ref = mean(vals), refOwn = mean(own), sum = own.reduce((a, b) => a + b, 0);
+    const sumTxt = sum.toFixed(d);
+    const recipe = `Add your ${n} ${what} (they add up to ${sumTxt} ${unit}), then divide by ${n}.`;
+    const diagnose = e => {
+      if (near(e, sum) && n > 1) return "This is about the size of the sum. Did you forget to divide? ";
+      const h = hint && hint(e); if (h) return h;
+      if (rounds(e, sum / (n - 1)) || rounds(e, sum / (n + 1))) return `This matches dividing by ${rounds(e, sum / (n - 1)) ? n - 1 : n + 1} instead of ${n}. `;
+      if (own.some(x => rounds(e, (sum - x) / n))) return "This matches leaving one value out of the sum. ";
+      if (Math.abs(e.v / refOwn - 1) < 0.03) return "You’re close, so one value was probably keyed in differently or left out. ";
+      return "";
+    };
+    const a = E[inter], b = E[fin], precInter = `You entered ${places(a.dec)}. The values you averaged have ${d}, so keep at least ${d + 2} here.`;
+    if (chopped(a, ref)) { if (!goodInter(a, ref, d)) flag(inter, "inter", precInter); }
+    else if (chopped(a, refOwn)) { R[inter].carry = true; if (!goodInter(a, refOwn, d)) flag(inter, "inter", precInter); }
+    else flag(inter, "calc", diagnose(a) + recipe);
+
+    const valueIssue = R[inter].issues.some(i => i.type === "calc") || R[inter].carry;
+    const loose = b.dec === d ? rounds : chopped;            // wrong number of digits is reported on its own
+    if (loose(b, ref) || (!valueIssue && rounds(b, a.v))) { /* value fine */ }
+    else if (loose(b, a.v) || loose(b, refOwn)) R[fin].carry = true;
+    else if (b.dec === d && chopped(b, ref)) flag(fin, "round", `Round your intermediate average, ${a.s} ${unit}, to ${places(d)}. Look at the first digit you drop: 5 or more rounds up.`);
+    else flag(fin, "calc", diagnose(b) + "This should be your intermediate average, rounded.");
+    if (b.dec !== d) flag(fin, "final", `You entered ${places(b.dec)}. ${src} have ${d}, so this average needs ${d}.`);
+  }
+  function pdDigits(id) {
+    const e = E[id];
+    if (e.dec < PD_DEC) flag(id, "pd", `You entered a whole number. Report percent values to ${places(PD_DEC)}.`);
+    else if (e.dec > PD_DEC_MAX) flag(id, "pd", `You entered ${places(e.dec)}, which is more than your measurements can support. Round to ${places(PD_DEC)}.`);
+    else if (e.dec > PD_DEC) { const g = `Your ${places(e.dec)} ${id === "err" ? "" : "in " + F[id].label + " "}are accepted, but the preference here is ${places(PD_DEC)}.`; note(F[id].sec, g, g); }
+  }
+  const tells = (id, coarse, digital) => flag(id, "inc", (coarse ? (digital ? "The display changes in smaller steps than this. Watch the last digit closely." : "This is larger than the distance between two neighboring marks.")
+    : (digital ? "The display can’t show a step this small. Watch the last digit closely." : "This is smaller than the distance between two neighboring marks. Don’t count what you estimate between them.")) + " Check the unit and decimal point too.");
+  return { R, notes, flag, ok, note, readings, outliers, averages, pdDigits, tells };
+}
+
+/* ---------- Part 1: time ---------- */
+function assess(E) {
+  const { R, notes, flag, ok, note, readings, outliers, averages, pdDigits, tells } = toolkit(E);
+  const mi = range(N).map(i => "m" + i), ti = range(K).map(i => "t" + i), si = range(K).map(i => "s" + i);
+  const dev = DEVICES[E["time-v"].s], inc = E["time-n"].v, is = x => Math.abs(inc / x - 1) < 1e-6, decs = x => Math.round(-Math.log10(x));
+  const usual = usualDec([...mi, ...ti].map(id => E[id])), other = dev.also.find(is);
+  let allowed = [decs(dev.inc)];
+  if (other && usual === decs(other)) { allowed = [usual]; const g = "Your minimum increment matches your readings, but it isn’t what most stopwatches show. Look at the display once more to be sure."; note("dev", g, g); }
+  else if (!is(dev.inc)) tells("time-n", inc > dev.inc, true);
+  const dA = readings(mi, dev.low, allowed), dB = readings(ti, dev.low, allowed);
+  const M = mi.map(id => E[id].v), T = ti.map(id => E[id].v);
+  outliers(mi, "m", 0.35); outliers(ti, "t", 0.05);
+  const beats = median(T) / TRUE;
+  if (Math.abs(beats - 9) < 0.35 || Math.abs(beats - 11) < 0.35) {
+    note("t", "Think back to how you counted the 10 beats. The beat you start on is not counted.", `Your times look closer to ${Math.round(beats)} beats than 10. The beat you start on is “zero”; stop on the tenth beat after it. If you counted differently, measure again.`);
+  }
+
+  /* single beat times */
+  si.forEach((id, k) => {
+    const e = E[id], t = E[ti[k]], ref = t.v / 10, okDec = [t.dec + 1, dB + 1];
+    if (e.dec === t.dec + 1 ? !rounds(e, ref) : !chopped(e, ref)) {
+      let why = "";
+      if (Math.abs(e.v - t.v) < EPS) why = "This is the 10 beat time itself. ";
+      else if (near(e, t.v / 100) || near(e, t.v * 10)) why = "The decimal point is in the wrong place. ";
+      flag(id, "calc", `${why}Divide ${t.s} s by 10, which moves the decimal point one place to the left.`);
+    } else if (!okDec.includes(e.dec)) {
+      flag(id, "divide", `${t.s} s has ${t.sf} significant figures, so the answer needs ${t.sf} too: ${places(t.dec + 1)}. You entered ${places(e.dec)}.`);
+    }
+  });
+
+  averages("ia", "fa", M, M, dA, "Your measurements", "measurements", "s");
+  averages("ib", "fb", T.map(t => t / 10), si.map(id => E[id].v), dB + 1, "Single beat times found from your 10 beat times", "single beat times", "s", e => near(e, mean(T)) ? "This is the average of the 10 beat times. Average the single beat times instead. " : "");
+
+  /* question 1: copies of the intermediate averages */
+  function copied(id, inter, fin, otherInter, ref, d, table) {
+    const e = E[id], same = x => Math.abs(e.v - E[x].v) < EPS;
+    if (same(inter)) { if (!ok(inter)) R[id].carry = true; }
+    else if (goodInter(e, ref, d)) { /* a valid intermediate value in its own right */ }
+    else if (same(fin)) flag(id, "copy", `This is your rounded average. Use the intermediate value from ${table}, ${E[inter].s} s.`);
+    else if (same(otherInter)) flag(id, "copy", `This is the average from the other table. Use the intermediate value from ${table}.`);
+    else flag(id, "copy", `This doesn’t match the intermediate average in ${table}, ${E[inter].s} s.`);
+  }
+  copied("ta", "ia", "fa", "ib", mean(M), dA, "Table 1a");
+  copied("tb", "ib", "fb", "ia", mean(T) / 10, dB + 1, "Table 1b");
+
+  /* question 2: true time */
+  const tt = E.tt, setup = `Multiply so that minutes cancel: (1 min ÷ ${BPM} beats) × (60 s ÷ 1 min).`;
+  if (tt.dec === TRUE_DEC ? rounds(tt, TRUE) : chopped(tt, TRUE)) {
+    if (tt.dec !== TRUE_DEC) flag("tt", "sf4", `You entered ${tt.sf} significant figure${tt.sf === 1 ? "" : "s"}. Report 4, which here means ${places(TRUE_DEC)}.`);
+  } else if (tt.dec === TRUE_DEC && chopped(tt, TRUE)) flag("tt", "round", "Your calculation is right, but the last digit is off. The first digit you drop is 5 or more, so round up.");
+  else {
+    let why = "";
+    if (near(tt, 1 / Number(BPM))) why = "This is the time in minutes. It still needs to be converted to seconds. ";
+    else if (near(tt, Number(BPM) / 60)) why = "This is upside down: it’s beats per second, not seconds per beat. ";
+    else if (near(tt, Number(BPM) * 60)) why = "You multiplied the beats by 60. The beats belong in the denominator. ";
+    flag("tt", "calc", why + setup);
+  }
+
+  /* questions 3 and 4: percent differences */
+  function percent(id, tid, fin, best, other, name) {
+    const e = E[id], x = E[tid].v, y = tt.v;
+    const good = [pdiff(best, TRUE), pdiff(best, TRUE_R)];
+    if (ok(tid)) good.push(pdiff(x, TRUE), pdiff(x, TRUE_R));
+    const own = pdiff(x, y), yy = ok("tt") ? TRUE_R : y, gap = Math.abs(x - yy);
+    const recipe = `Work it in this order: |${E[tid].s} − ${tt.s}|, then divide by (${E[tid].s} + ${tt.s}) ÷ 2, then multiply by 100%.`;
+    const waiting = [ok(tid) ? "" : F[tid].label, ok("tt") ? "" : TT].filter(Boolean).join(" and ");
+    if (good.some(r => near(e, r))) { /* fine */ }
+    else if (near(e, own)) R[id].carry = true;
+    else {
+      const ref = pdiff(x, yy); let why = "";
+      if (e.v > 0) {
+        if (near(e, ref / 100)) why = "This looks like the answer before multiplying by 100%. ";
+        else if (near(e, ref / 2)) why = "This looks like half the expected size. Divide by the <em>average</em> of the two times, not their sum. ";
+        else if (near(e, ref / 4)) why = "Check your parentheses. Work out (<i>X</i> + <i>Y</i>) ÷ 2 completely before you divide by it. ";
+        else if (near(e, pdiff(E[fin].v, yy))) why = "This looks like it used your rounded average. Use the intermediate value. ";
+        else if (rounds(e, gap / yy * 100) || rounds(e, gap / x * 100)) why = "This looks like you divided by one of the times. Divide by the average of the two. ";
+        else if (near(e, pdiff(E[other].v, yy))) why = `This matches the percent difference for ${F[other].label}. This question asks about ${name}. `;
+        else if (near(e, gap * 100) || near(e, gap)) why = "You found the difference, but it still needs to be divided by the average of the two times. ";
+      }
+      flag(id, "calc", waiting ? `This doesn’t match your entries yet. Fix ${waiting} first, then work this again.` : why + recipe);
+    }
+    pdDigits(id);
+  }
+  percent("pa", "ta", "fa", mean(M), "tb", TA);
+  percent("pb", "tb", "fb", mean(T) / 10, "ta", TB);
+  if (dA !== dB) { const g = `Your 10 beat times have ${places(dB)} and your single beat times have ${dA}. With the same device, they should match.`; note("t", g, g); }
+  return { R, notes };
+}
+
+/* ---------- Parts 2 and 3: measured circles ---------- */
+function assessObj(E, k) {
+  const { R, notes, flag, note, readings, outliers, averages, tells } = toolkit(E), O_ = OBJ[k], best = {};
+  Object.keys(QTY).forEach(q => {
+    const p = `${k}-${q}`, { low } = QTY[q], picked = E[p + "v"].s, wrong = q === "c" && picked !== "tape", dev = DEVICES[wrong ? "tape" : picked], tool = dev.low, U = E[p + "u"].s, uid = p + "u", inM = U === "m", O = p + "O", Ms = p + "M";
+    const oi = range(B2).map(i => p + "o" + i), mi = range(B2).map(i => p + "m" + i), raw = inM ? mi : oi;
+    const md = median(raw.map(id => E[id].v)), size = u => md * UNITS[u].f / (q === "c" ? Math.PI : 1);   // as a diameter
+    const plausible = u => size(u) > O_.range[0] && size(u) < O_.range[1];
+    let use = U;                                               // the unit the readings must really be in
+    if (!plausible(U)) {
+      use = Object.keys(UNITS).find(plausible) || U;
+      const big = size(U) > O_.range[1], times = Math.round(UNITS[U].f / UNITS[use].f * 1000) / 1000, by = times >= 10 ? times : times <= 0.1 ? Math.round(1 / times) : 0;
+      flag(uid, "unit", `A ${low} of ${E[raw[0]].s} ${U} is ${by ? `about ${by} times ` : ""}too ${big ? "large" : "small"} for a ${O_.obj}. Check the unit on the ${tool} and your decimal points, and check that diameter and circumference aren’t switched.`);
+    } else if (k === "t2a" && Math.abs(md * UNITS[U].f / BALL[q] - 1) > 0.06) {
+      const g = q === "d" ? "These diameters look unusual for a table tennis ball. Digital calipers can drift out of calibration, so compare the digital reading with the physical scale, then measure again if they disagree."
+                          : "These circumferences look unusual for a table tennis ball. Check that the tape goes around the widest part of the ball, lies flat, and is read from its zero mark.";
+      note(inM ? Ms : O, g, g);
+    }
+    if (wrong) flag(p + "v", "device", `${DEVICES[picked].name} can’t follow the curve around a ${O_.obj}. Which device did you wrap around it?`);
+    else if (picked !== O_.tool[q]) { const g = "The handout asks for a different device for this diameter. If you chose the wrong one here, correct it. If you really used this one, tell your instructor in your report."; note(p + "D", g, g); }
+    const step = E[p + "n"].v * UNITS[E[p + "w"].s].f * 1000;
+    if (!wrong && Math.abs(step / dev.inc - 1) > 1e-6) tells(p + "n", step > dev.inc, picked === "cal");
+    const { f, shift, per } = UNITS[use], base = Math.round(-Math.log10(dev.inc)) + 3 - shift;
+    const d = readings(raw, tool, range(dev.estimate + 1).map(i => Math.max(0, base + i - 1)));
+    outliers(raw, inM ? Ms : O, picked === "cal" ? 0.04 : 0.08);
+
+    const exact = raw.map(id => E[id].v * f), D = d + shift;
+    if (!inM) mi.forEach((id, k) => {
+      const e = E[id], o = E[oi[k]], ref = exact[k], okDec = [o.dec + shift, D];
+      const fits = x => e.dec === o.dec + shift ? rounds(e, x) : chopped(e, x);
+      if (!fits(ref)) {
+        if (use !== U && fits(o.v * UNITS[U].f)) { R[id].carry = true; return; }
+        const p = Math.log10(e.v / ref), slip = Math.round(p); let why = "";
+        if (Math.abs(e.v - o.v) < EPS) why = `This is the same number as in ${use}. `;
+        else if (slip && Math.abs(p - slip) < 0.002) why = `The decimal point is off by ${Math.abs(slip)} place${Math.abs(slip) > 1 ? "s" : ""}. `;
+        flag(id, "conv", `${why}Divide ${o.s} by ${per}, which moves the decimal point ${shift} places to the left.`);
+      } else if (!okDec.includes(e.dec)) {
+        flag(id, "convert", `${o.s} ${use} has ${o.sf} significant figure${o.sf === 1 ? "" : "s"}, so the value in meters needs ${o.sf} too: ${places(o.dec + shift)}. You entered ${places(e.dec)}.`);
+      }
+    });
+    const m = mean(exact);
+    best[q] = { v: m, D, md: md * f, sf: raw.filter(id => E[id].dec === d).map(id => E[id].sf) };
+    averages(p + "i", p + "f", exact, mi.map(id => E[id].v), D, inM ? "Your measurements" : "Your values in meters", low + "s in meters", "m",
+      e => near(e, m * 1000) ? "This looks like the average in millimeters. The table asks for meters. " : near(e, m * 100) ? "This looks like the average in centimeters. The table asks for meters. " : "");
+  });
+  const ratio = best.c.md / best.d.md / Math.PI;               // one unit wrong, though each size is believable alone
+  if ((ratio > 2 || ratio < 0.5) && !["d", "c"].some(q => R[`${k}-${q}u`].issues.length)) ["d", "c"].forEach(q => flag(`${k}-${q}u`, "unit", `Your diameters and circumferences don’t fit the same ${O_.obj}. One of the two units, or a decimal point, is probably wrong.`));
+  return { R, notes, best };
+}
+
+/* ---------- Data Analysis Part 2: also reads Tables 2a and 2b ---------- */
+function assessE2(E) {
+  const { R, notes, flag, ok, pdDigits } = toolkit(E), X = { tt: assessObj(E, "t2a"), bp: assessObj(E, "t2b") }, K_ = { tt: "t2a", bp: "t2b" }, NM = { tt: "table tennis ball", bp: "ball-pit ball" };
+  const okX = (b, id) => !X[b].R[id].issues.length && !X[b].R[id].carry;
+  const same = (e, id) => Math.abs(e.v - E[id].v) < EPS;
+  ["tt", "bp"].forEach(b => ["d", "c"].forEach(q => {
+    const id = q + b, e = E[id], p = `${K_[b]}-${q}`, tab = OBJ[K_[b]].tab, { v, D } = X[b].best[q], o = b === "tt" ? "bp" : "tt", want = `Use the intermediate average ${QTY[q].low} from ${tab}, ${E[p + "i"].s} m.`;
+    if (same(e, p + "i")) { if (!okX(b, p + "i")) R[id].carry = true; }
+    else if (goodInter(e, v, D)) { /* a valid intermediate value in its own right */ }
+    else if (same(e, p + "f")) flag(id, "copy", "This is your rounded average. " + want);
+    else if (same(e, `${K_[o]}-${q}i`)) flag(id, "copy", `This belongs to the ${NM[o]}. ` + want);
+    else if (same(e, `${K_[b]}-${q === "d" ? "c" : "d"}i`)) flag(id, "copy", `This is the average ${QTY[q === "d" ? "c" : "d"].low}. ` + want);
+    else flag(id, "copy", "This doesn’t match your table. " + want);
+  }));
+  ["tt", "bp"].forEach(b => {
+    const id = "k" + b, e = E[id], d = E["d" + b], dok = ok("d" + b), own = Math.PI * d.v, good = [Math.PI * X[b].best.d.v]; if (dok) good.push(own);
+    const o = b === "tt" ? "bp" : "tt", ms = X[b].best.d.sf, lo = Math.min(...ms), hi = Math.max(...ms), okDigits = e.sf >= lo && e.sf <= hi + 1, fits = x => okDigits ? rounds(e, x) : chopped(e, x);
+    if (good.some(fits)) { /* value fine */ }
+    else if (fits(own)) R[id].carry = true;
+    else if (chopped(e, own)) flag(id, "round", "Your calculation is right, but the last digit is off. Look at the first digit you drop: 5 or more rounds up.");
+    else {
+      let why = "";
+      if (rounds(e, 3.14 * d.v) || rounds(e, 3.1416 * d.v) || rounds(e, 22 / 7 * d.v)) why = "You’re close. This looks like it used a rounded value of π, so use the π key instead. ";
+      else if (rounds(e, Math.PI * E[`${K_[b]}-df`].v)) why = "This looks like it used your rounded diameter. Use the intermediate value. ";
+      else if (near(e, own / 2)) why = "This is half the expected size. Use the diameter, not the radius. ";
+      else if (near(e, d.v / Math.PI)) why = "This looks like you divided by π. ";
+      else if (near(e, Math.PI * d.v * d.v / 4)) why = "This looks like the area of a circle. ";
+      else if (near(e, Math.PI * E["d" + o].v)) why = `This matches the diameter of the ${NM[o]}. `;
+      else if ([10, 100, 1000, 0.1, 0.01, 0.001].some(f => near(e, own * f))) why = "The decimal point is in the wrong place. ";
+      flag(id, "circ", dok ? `${why}Multiply π by ${d.s} m.` : `This doesn’t match your entries yet. Fix ${F["d" + b].label} first, then work this again.`);
+    }
+    if (!okDigits) flag(id, "sfm", `You entered ${e.sf} significant figure${e.sf === 1 ? "" : "s"}. Your measured diameters have ${lo === hi ? lo : `${lo} or ${hi}`}, so ${e.sf < lo ? "this is less precise than your measurements" : "this claims more precision than they support"}. Use the same number, or one more.`);
+  });
+  function percent(id, xs, ys, xid, yid, isErr) {               // xs, ys: acceptable values; xid, yid: the entries used
+    const e = E[id], f = isErr ? (x, y) => Math.abs(x - y) / y * 100 : pdiff, x = E[xid].v, y = isErr ? BALL.c : E[yid].v, own = f(x, y), gap = Math.abs(x - y);
+    const waiting = [xid, yid].filter(i => i && !ok(i)).map(i => F[i].label).join(" and ");
+    if (xs.some(a => ys.some(c => near(e, f(a, c))))) { /* fine */ }
+    else if (near(e, own)) R[id].carry = true;
+    else {
+      let why = "";
+      if (e.v > 0) {
+        if (near(e, own / 100)) why = "This looks like the answer before multiplying by 100%. ";
+        else if (!isErr && near(e, own / 2)) why = "This looks like half the expected size. Divide by the <em>average</em> of the two values, not their sum. ";
+        else if (!isErr && near(e, own / 4)) why = "Check your parentheses. Work out (<i>X</i> + <i>Y</i>) ÷ 2 completely before you divide by it. ";
+        else if (isErr && near(e, f(x, BALL.c * 100))) why = "Your measured value is in meters and the expected value is in centimeters. Convert one of them first. ";
+        else if (near(e, gap * 100) || near(e, gap)) why = `You found the difference, but it still needs to be divided by the ${isErr ? "expected value" : "average of the two values"}. `;
+        else if (!isErr && near(e, pdiff(E[id === "ptt" ? "cbp" : "ctt"].v, E[id === "ptt" ? "kbp" : "ktt"].v))) why = "This matches the percent difference for the other ball. ";
+      }
+      const yTxt = isErr ? `${CE_M}` : E[yid].s;
+      flag(id, "calc", waiting ? `This doesn’t match your entries yet. Fix ${waiting} first, then work this again.`
+        : why + (isErr ? `With both values in meters, find |${E[xid].s} − ${yTxt}|, divide by ${yTxt}, then multiply by 100%.` : `Work it in this order: |${E[xid].s} − ${yTxt}|, then divide by (${E[xid].s} + ${yTxt}) ÷ 2, then multiply by 100%.`));
+    }
+    pdDigits(id);
+  }
+  const vals = (id, best) => ok(id) ? [best, E[id].v] : [best];
+  ["tt", "bp"].forEach(b => percent("p" + b, vals("c" + b, X[b].best.c.v), [...vals("k" + b, Math.PI * X[b].best.d.v), ...(ok("d" + b) ? [Math.PI * E["d" + b].v] : [])], "c" + b, "k" + b));
+  percent("err", vals("ctt", X.tt.best.c.v), [BALL.c], "ctt", null, true);
+  return { R, notes };
+}
+
+/* ---------- Data Analysis Part 4: slope against the student's own averages ---------- */
+function slopes(pts) {                                          // least squares, with an intercept and through the origin
+  const mx = mean(pts.map(p => p[0])), my = mean(pts.map(p => p[1]));
+  return [pts.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0) / pts.reduce((a, p) => a + (p[0] - mx) ** 2, 0), pts.reduce((a, p) => a + p[0] * p[1], 0) / pts.reduce((a, p) => a + p[0] ** 2, 0)];
+}
+function assessG(E) {
+  const { R, notes, flag, note } = toolkit(E), e = E.sl, ks = Object.keys(OBJ), pick = w => ks.map(k => [E[`${k}-d${w}`].v, E[`${k}-c${w}`].v]);
+  const A = ks.map(k => assessObj(E, k)), sound = ks.every((k, i) => ["d", "c"].every(q => ["i", "f"].every(w => { const x = A[i].R[`${k}-${q}${w}`]; return !x.issues.length && !x.carry; })));
+  const own = [...slopes(pick("i")), ...slopes(pick("f"))], best = slopes(A.map(a => [a.best.d.v, a.best.c.v])), s0 = own[0], close = x => near(e, x);
+  if (best.some(close) || (sound && own.some(close))) { /* fine */ }
+  else if (own.some(close)) R.sl.carry = true;
+  else {
+    let why = "";
+    if (own.some(x => near(e, 1 / x))) why = "This looks like diameter is on the vertical axis. Put circumference on the vertical axis. ";
+    else if ([10, 100, 1000, 0.1, 0.01, 0.001].some(f => near(e, s0 * f))) why = "This is off by a power of ten, so the units in your spreadsheet are probably mixed. Use meters for all eight numbers. ";
+    else if (Math.abs(e.v / s0 - 1) < 0.1) why = "You’re close, so one point may be typed in differently. ";
+    flag("sl", "slope", why + "Compare the four points in your spreadsheet with the averages in Tables 2a, 2b, 3a and 3b.");
+  }
+  if (e.sf < 3) flag("sl", "slopesf", `You entered ${e.sf} significant figure${e.sf === 1 ? "" : "s"}. Report at least 3. In a spreadsheet, you can show more digits by formatting the trend line label.`);
+  if (e.sf > 5) { const g = "That’s more digits than your measurements can support. Three or four significant figures are enough."; note("g1", g, g); }
+  return { R, notes };
+}
+
+/* ===================== page ===================== */
+function build() {
+  document.querySelectorAll(".bpm").forEach(e => e.textContent = BPM);
+  const cell = (id, name) => `<input type="text" inputmode="decimal" maxlength="16" id="${id}" aria-label="${name}" aria-required="true"><span class="ferr" id="e-${id}"></span>`;
+  const opts = ids => `<option value="">Choose</option>` + ids.map(i => `<option value="${i}">${DEVICES[i].name}</option>`).join("");
+  const devBox = (p, what, ids, u) => `<div class="dev" role="group" aria-label="${what}"><div><label for="${p}v">Measuring device</label><select id="${p}v" aria-required="true">${opts(ids)}</select><span class="ferr" id="e-${p}v"></span></div>
+    <div><label for="${p}n">Minimum increment</label><div class="row"><input type="text" inputmode="decimal" maxlength="16" id="${p}n" aria-required="true">${u ? `<span aria-hidden="true">s</span><span class="sr" id="u-${p}n">seconds</span>` : `<select id="${p}w" aria-required="true" aria-label="Minimum increment unit"><option value="">Unit</option><option>mm</option><option>cm</option><option>m</option></select>`}</div><span class="ferr" id="e-${p}n"></span>${u ? "" : `<span class="ferr" id="e-${p}w"></span>`}</div></div>`;
+  $("dev-time").innerHTML = devBox("time-", "Timing device", ["phone", "sw"], true);
+  const A = document.querySelector("#t1a tbody"), B = document.querySelector("#t1b tbody");
+  const h1 = '<span class="hint">Keep a couple extra decimal places. Use this value in later calculations.</span>', h2 = p => `<span class="hint">Round to the same precision as your ${p}.</span>`;
+  A.innerHTML = range(N).map(i => `<tr><th scope="row" class="num">${i}</th><td>${cell("m" + i, `Table 1a, measurement ${i}, seconds`)}</td></tr>`).join("");
+  B.innerHTML = range(K).map(i => `<tr><th scope="row" class="num">${i}</th><td>${cell("t" + i, `Table 1b, 10 beat measured time ${i}, seconds`)}</td><td>${cell("s" + i, `Table 1b, single beat time ${i}, seconds`)}</td></tr>`).join("");
+  const avg = (sel, span, rows) => { const t = document.querySelector(sel); const tb = document.createElement("tbody"); tb.innerHTML = rows.map(r => `<tr><th scope="row" ${span > 1 ? `colspan="${span}"` : ""}>${r[1]}${r[2]}</th><td>${cell(r[0], r[3])}</td></tr>`).join(""); t.append(tb); };
+  avg("#t1b", 2, [["ib", "Average Single Beat Time (intermediate, s)", h1, "Table 1b, average single beat time, intermediate, seconds"], ["fb", "Average Single Beat Time (s)", h2("single beat times"), "Table 1b, average single beat time, seconds"]]);
+  /* Table 1a has only two columns, so its averages get their own small table */
+  const t2 = document.createElement("table"); t2.id = "t1a2"; t2.style.marginTop = ".5rem"; t2.setAttribute("aria-label", "Table 1a averages"); $("t1a").after(t2);
+  avg("#t1a2", 1, [["ia", "Average Time (intermediate, s)", h1, "Table 1a, average time, intermediate, seconds"], ["fa", "Average Time (s)", h2("measurements"), "Table 1a, average time, seconds"]]);
+  const ans = (box, id, extra) => $(box).insertAdjacentHTML("beforeend", `<div class="ans"><div class="row"><label for="${id}">${F[id].label} =</label><input type="text" inputmode="decimal" maxlength="16" id="${id}" aria-required="true"${extra ? ` aria-describedby="h-${id}"` : ""}>${F[id].unit === "none" ? "" : `<span aria-hidden="true">${F[id].unit}</span><span class="sr" id="u-${id}">${{ s: "seconds", m: "meters", "%": "percent" }[F[id].unit]}</span>`}</div>${extra ? `<span class="hint" id="h-${id}">${extra}</span>` : ""}<span class="ferr" id="e-${id}"></span></div>`);
+  ans("a-q1", "ta"); ans("a-q1", "tb"); ans("a-q2", "tt", "4 sig figs"); ans("a-q3", "pa"); ans("a-q4", "pb");
+  ["dtt", "dbp", "ctt", "cbp"].forEach(id => ans("a-r1", id)); ["ktt", "kbp"].forEach(id => ans("a-r2", id)); ["ptt", "pbp"].forEach(id => ans("a-r3", id)); ans("a-r4", "err"); ans("a-g1", "sl");
+  $("cE").textContent = (BALL.c * 100).toFixed(3);
+  Object.keys(OBJ).forEach(k => {
+    const { tab, ab } = OBJ[k];
+    $("tables-" + k).innerHTML = Object.keys(QTY).map(q => {
+      const p = `${k}-${q}`, { name, low } = QTY[q], lab = `${tab}, ${low}`;
+      return `<div><p style="margin:.2rem 0;font-weight:700;color:var(--brand)">${name}</p>${devBox(p, `${tab}, ${low} device`, ["cal", "rul", "tape"])}<div id="fb-${p}D"></div><table id="tab-${p}"><caption><span class="sr">${tab}, ${low}</span></caption><thead><tr><th scope="col" class="num">#</th><th scope="col"><label for="${p}u">${name} unit</label><select id="${p}u" aria-required="true" aria-label="${tab}, ${name} unit"><option value="">Choose</option><option>mm</option><option>cm</option><option>m</option></select><span class="ferr" id="e-${p}u"></span></th><th scope="col">${name} (m)</th></tr></thead><tbody>`
+        + range(B2).map(i => `<tr><th scope="row" class="num">${i}</th><td>${cell(p + "o" + i, `${lab} ${i}, as measured`)}</td><td>${cell(p + "m" + i, `${lab} ${i}, meters`)}</td></tr>`).join("")
+        + `</tbody></table><div id="fb-${p}O"></div><div id="fb-${p}M"></div><div id="fb-${p}A"></div></div>`;
+    }).join("");
+    Object.keys(QTY).forEach(q => { const p = `${k}-${q}`, { name, low } = QTY[q]; avg("#tab-" + p, 2, [[p + "i", `${ab} ${name} Average (intermediate, m)`, h1, `${tab}, average ${low}, intermediate, meters`], [p + "f", `${ab} ${name} Average (m)`, h2("measurements in meters"), `${tab}, average ${low}, meters`]]); });
+  });
+  Object.keys(PARTS).forEach(k => {
+    const P = PARTS[k];
+    $("form-" + k).insertAdjacentHTML("beforeend", `<div class="btns noprint"><button type="submit" class="primary" id="go-${k}">Check my work: ${P.short}</button></div>`);
+    $("out-" + k).innerHTML = `<section class="panel" id="summary-${k}" aria-labelledby="sum-h-${k}" hidden><h2 id="sum-h-${k}" tabindex="-1"></h2><div id="sum-b-${k}"></div></section>`
+      + (k === "p1" ? `<section id="graphbox" aria-labelledby="g-h" hidden><h3 id="g-h">Your measurements, as time per beat</h3><div id="plot"></div><p><strong>Graph summary:</strong> <span id="g-sum"></span></p></section>` : "")
+      + `<p class="up noprint"><a href="#h-prog">↑ Back to your progress</a></p>`;
+  });
+  $("prog").innerHTML = Object.keys(PARTS).map(k => `<li><a href="#h-${k}">${PARTS[k].title}</a><span id="st-${k}"></span></li>`).join("") + `<li><a href="#h-submit">Report and Canvas submission</a><span id="st-sa"></span></li>`;
+  Object.keys(F).forEach(id => describe(id));
+}
+/* ---------- the parts: each has its own count of checks. needs: tables it also reads ---------- */
+const tableSecs = k => ["dD", "dO", "dM", "dA", "cD", "cO", "cM", "cA"].map(x => `${k}-${x}`);
+const tablePart = (k, title) => ({ short: OBJ[k].tab, title, all: tableSecs(k), needs: [], help: HELP[k], assess: E => assessObj(E, k), general: { ...GENERAL, ...GENERAL_T } });
+const PARTS = {
+  p1: { short: "Part 1", title: "Part 1: Time (Tables 1a, 1b and Data Analysis)", all: ["dev", "m", "avgA", "t", "s", "avgB", "q1", "q2", "q3", "q4"], needs: [], help: "full", assess, general: GENERAL },
+  t2a: tablePart("t2a", "Table 2a: Table Tennis Ball"),
+  t2b: tablePart("t2b", "Table 2b: Ball-Pit Ball"),
+  e2: { short: "Data Analysis Part 2", title: "Data Analysis Part 2", all: ["r1", "r2", "r3", "r4"], needs: ["t2a", "t2b"], help: "full", assess: assessE2, general: { ...GENERAL, ...GENERAL_E } },
+  t3a: tablePart("t3a", "Table 3a: Small Bamboo Hoop"),
+  t3b: tablePart("t3b", "Table 3b: Large Bamboo Hoop"),
+  p4: { short: "Data Analysis Part 4", title: "Data Analysis Part 4: Graph and slope", all: ["g1"], needs: ["t2a", "t2b", "t3a", "t3b"], help: "full", assess: assessG, general: { ...GENERAL, ...GENERAL_G } }
+};
+const TEXTS = ["sa1", "sa2", "sa3"], INFO = ["i-name", "i-partners", "i-section", "i-date"];
+Object.values(PARTS).forEach(P => { P.checks = 0; P.last = null; });
+const partIds = P => P.all.flatMap(idsOf);
+function syncUnit(p, tell) {                                    // p: table and quantity. Meters: the "as measured" column isn't used
+  const inM = $(p + "u").value === "m";
+  F[p + "u"].sec = inM ? p + "M" : p + "O";
+  range(B2).forEach(i => { const id = p + "o" + i; $(id).disabled = inM; if (inM) clearMark(id); });
+  if (inM && tell) say("Enter your readings in the meters column.");
+}
+function describe(id, extra) {                                  // accessible description: hint, unit, message
+  const list = []; if ($("h-" + id)) list.push("h-" + id); if ($("u-" + id)) list.push("u-" + id);
+  if (extra) list.push(...extra);
+  if (list.length) $(id).setAttribute("aria-describedby", list.join(" ")); else $(id).removeAttribute("aria-describedby");
+}
+const say = t => { $("status").textContent = ""; setTimeout(() => $("status").textContent = t, 60); };
+function mark(id, text, extra) { $(id).setAttribute("aria-invalid", "true"); $("e-" + id).textContent = text; describe(id, ["e-" + id, ...(extra || [])]); }
+function clearMark(id) { $(id).removeAttribute("aria-invalid"); $("e-" + id).textContent = ""; $("e-" + id).classList.remove("later"); describe(id); }
+
+/* ---------- checking ---------- */
+const read = ids => Object.fromEntries(ids.map(id => [id, parse($(id).value, unitOf(id))]));
+const allIds = P => [...partIds(P), ...P.needs.flatMap(n => partIds(PARTS[n]))];
+const sig = P => allIds(P).map(id => $(id).value.trim()).join("|");
+function evaluate(k) {                                          // states only: no page changes
+  const P = PARTS[k], E = read(allIds(P)), A = P.assess(E), secs = P.all.filter(s => idsOf(s).length);
+  const itemState = id => A.R[id].issues.length ? "fix" : A.R[id].carry ? "carry" : "ok", secState = {};
+  secs.forEach(sec => { const st = idsOf(sec).map(itemState); secState[sec] = st.includes("fix") ? "fix" : st.includes("carry") ? "carry" : "ok"; });
+  return { E, A, secs, itemState, secState, todo: secs.filter(s => secState[s] !== "ok") };
+}
+function check(k) {
+  const P = PARTS[k], E = {}, bad = [];
+  partIds(P).forEach(id => { clearMark(id); const p = parse($(id).value, unitOf(id)); E[id] = p; if (p.err) bad.push(id); });
+  if (bad.length) return incomplete(k, E, bad);
+  const short = P.needs.filter(n => Object.values(read(partIds(PARTS[n]))).some(e => e.err));
+  if (short.length) return waiting(k, short);
+  P.checks++;
+  render(k); save(); $("sum-h-" + k).focus();
+}
+const TAG = { ok: "✓ Looks good", fix: "✎ Needs another look", carry: "↻ Update later" };
+function render(k, when) {
+  const P = PARTS[k], X = evaluate(k), { A, secs, itemState, secState, todo } = X, minimal = P.help === "minimal", direct = P.help === "full" && P.checks >= 2, done = !todo.length;
+  P.all.forEach(s => $("fb-" + s).innerHTML = "");
+  const devs = minimal ? secs.filter(s => /D$/.test(s)) : [], rest = !secs.some(s => !devs.includes(s) && secState[s] !== "ok");
+  if (minimal) $(`fb-${k}-all`).innerHTML = rest ? `<div class="fb ok"><p><span class="tag">✓ Looks good:</span> ${done ? "everything" : "the measurements and calculations"} in ${P.short}</p></div>`
+    : `<div class="fb fix" id="sec-${k}" tabindex="-1"><p><span class="tag">✎ Needs another look:</span> something in ${P.short}</p><p>Go through what you practiced in Tables 2a and 2b: units, the precision of your readings, conversions to meters, and both averages.</p></div>`;
+  (minimal ? devs : secs).forEach(sec => {
+    const ids = idsOf(sec), st = ids.map(itemState), s = secState[sec];
+    let h = `<p><span class="tag">${TAG[s]}:</span> ${SEC[sec]}</p>`;
+    if (s !== "ok") {
+      if (direct) {
+        const groups = new Map();                               // entries with the same message share one line
+        ids.filter(id => itemState(id) !== "ok").forEach(id => {
+          const r = A.R[id], msg = r.issues.map(i => i.direct).concat(r.carry ? [CARRY] : []).join(" ");
+          if (!groups.has(msg)) groups.set(msg, []);
+          groups.get(msg).push(id);
+          mark(id, r.issues.length ? "✎ Fix this" : "↻ Update later", ["d-" + groups.get(msg)[0]]);
+          if (!r.issues.length) { $(id).removeAttribute("aria-invalid"); $("e-" + id).classList.add("later"); }
+        });
+        h += "<ul>" + [...groups].map(([msg, g]) => `<li id="d-${g[0]}"><b>${g.map(id => F[id].label).join(", ")}:</b> ${msg}</li>`).join("") + "</ul>";
+      } else {
+        const types = [...new Set(ids.flatMap(id => A.R[id].issues.map(i => i.type)))];
+        h += types.map(t => `<p>${P.general[t]}</p>`).join("");
+        if (st.includes("carry")) h += `<p>${types.length ? "Another value here" : "Your method looks right, but a value here"} depends on an earlier one that needs attention. Fix the earlier one first, then work this again.</p>`;
+      }
+    }
+    if (A.notes[sec]) h += `<div class="notes">${A.notes[sec].map(n => `<p><b>Note:</b> ${direct || done ? n.direct : n.general}</p>`).join("")}</div>`;
+    $("fb-" + sec).innerHTML = `<div class="fb ${s}" id="sec-${sec}" tabindex="-1">${h}</div>`;
+  });
+  const nn = minimal ? [] : Object.keys(A.notes), again = `Then select <b>Check my corrections: ${P.short}</b>.`;
+  $("sum-h-" + k).textContent = `${P.short}, check ${P.checks}: ` + (done ? "everything checks out" : minimal ? "something needs another look" : `${todo.length} of ${secs.length} section${secs.length === 1 ? "" : "s"} need${todo.length === 1 ? "s" : ""} another look`);
+  $("sum-b-" + k).innerHTML = done
+    ? `<p>Your precision is consistent and your calculations are correct. Make sure your paper matches these values.</p>${nn.length ? `<p>Also read the notes in:</p><ul>${nn.map(s => `<li><a href="#sec-${s}">${SEC[s]}</a></li>`).join("")}</ul>` : ""}`
+    : minimal ? `<p>${rest ? "Check your measuring devices, using the guidance above." : "At least one entry in this table isn’t right yet. Compare it with your paper and rework it."} ${again}</p>`
+    : `<p>${direct ? "Each entry that needs work is marked, with a note about how to fix it." : P.help === "general" ? "This table gives general guidance only. Find and correct the entries yourself." : "This check gives general guidance. Find and correct the entries yourself; your next check will point to specific ones."}</p><ul>${todo.map(s => `<li><a href="#sec-${s}">${SEC[s]}</a>${secState[s] === "carry" ? " (depends on an earlier value)" : ""}</li>`).join("")}</ul><p>Work from the top down, because later answers use earlier ones. ${again}</p>`;
+  $("go-" + k).textContent = `Check my corrections: ${P.short}`;
+  P.last = { sig: sig(P), done, todo: todo.length, of: secs.length, open: minimal ? [] : todo.map(s => SEC[s]), when: when || Date.now() };
+  $("summary-" + k).hidden = false;
+  if (k === "p1") { $("graphbox").hidden = !done; if (done) drawPlot(X.E); }
+  progress();
+}
+function incomplete(k, E, bad) {
+  bad.forEach(id => mark(id, E[id].err));
+  $("sum-h-" + k).textContent = `${PARTS[k].short}: ${bad.length} ${bad.length === 1 ? "entry" : "entries"} to finish first`;
+  const show = bad.slice(0, 6), more = bad.length - show.length;
+  $("sum-b-" + k).innerHTML = `<p>Your work hasn’t been checked yet, and this doesn’t count as a check. If you’re stuck on one, enter your best attempt and you’ll get feedback on it.</p><ul>${show.map(id => `<li><a href="#${id}">${SEC[F[id].sec]}: ${F[id].label}</a>. ${E[id].err}.</li>`).join("")}</ul>${more ? `<p>And ${more} more, marked on the form.</p>` : ""}`;
+  $("summary-" + k).hidden = false; $("sum-h-" + k).focus();
+}
+function waiting(k, short) {
+  $("sum-h-" + k).textContent = `${PARTS[k].short}: finish your tables first`;
+  $("sum-b-" + k).innerHTML = `<p>These answers are compared with your table averages, so fill in these tables first. This doesn’t count as a check.</p><ul>${short.map(n => `<li><a href="#h-${n}">${PARTS[n].title}</a></li>`).join("")}</ul>`;
+  $("summary-" + k).hidden = false; $("sum-h-" + k).focus();
+}
+
+/* ---------- progress ---------- */
+function state(k) {
+  const P = PARTS[k], some = partIds(P).some(id => $(id).value.trim() !== "");
+  if (P.last) {
+    if (P.last.sig !== sig(P)) return ["wait", "Changed since last check"];
+    return P.last.done ? ["ok", "✓ All correct"] : ["fix", P.help === "minimal" || P.last.of === 1 ? "✎ Needs another look" : `✎ ${P.last.todo} of ${P.last.of} sections need another look`];
+  }
+  return some ? ["wait", "Not checked yet"] : ["none", "Not started"];
+}
+const written = () => TEXTS.filter(id => $(id).value.trim()).length;
+function progress() {
+  Object.keys(PARTS).forEach(k => { const [c, t] = state(k); $("st-" + k).className = c; $("st-" + k).textContent = t; });
+  $("st-sa").className = written() === 3 ? "ok" : "none"; $("st-sa").textContent = `${written()} of 3 short answers written`;
+  const open = Object.keys(PARTS).filter(k => state(k)[0] !== "ok"), miss = 3 - written();
+  $("ready").innerHTML = open.length || miss ? `<p><b>Not finished yet:</b></p><ul>${open.map(k => `<li><a href="#h-${k}">${PARTS[k].title}</a>: ${state(k)[1].replace(/^\S /, "")}</li>`).join("")}${miss ? `<li>${miss} short answer${miss === 1 ? "" : "s"} still to write: ${TEXTS.filter(id => !$(id).value.trim()).map(id => `<a href="#${id}">${{ sa1: "Part 1", sa2: "slope", sa3: "overall results" }[id]}</a>`).join(", ")}</li>` : ""}</ul><p>You can still create a report. It will show what’s unfinished.</p>` : "<p><b>✓ Every part is checked and all three short answers are written.</b></p>";
+}
+
+/* ---------- saved work: this browser only ---------- */
+const KEY = "lab-checkpoints/ch01-measurement-lab";
+let canSave = true, touched = false;
+const clock = t => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+function save() {
+  const d = { v: 1, x: {}, p: {} };
+  [...Object.keys(F), ...TEXTS, ...INFO].forEach(id => { if ($(id).value) d.x[id] = $(id).value; });
+  Object.keys(PARTS).forEach(k => { const P = PARTS[k]; if (P.checks) d.p[k] = { c: P.checks, s: P.last && P.last.sig, w: P.last && P.last.when }; });
+  try { localStorage.setItem(KEY, JSON.stringify(d)); canSave = true; $("saved").textContent = `Your work is saved in this browser only (last saved ${clock(Date.now())}). It isn’t sent anywhere until you submit it in Canvas.`; }
+  catch (e) { canSave = false; $("saved").textContent = "This browser isn’t letting the page save your work. Keep this tab open until you’ve created your report."; }
+}
+function restore() {
+  let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* nothing usable saved */ }
+  if (!d || d.v !== 1 || !d.x) return false;
+  Object.keys(d.x).forEach(id => { if (F[id] || TEXTS.includes(id) || INFO.includes(id)) $(id).value = d.x[id]; });
+  units();
+  Object.keys(PARTS).forEach(k => {
+    const P = PARTS[k], q = d.p && d.p[k]; if (!q) return;
+    P.checks = q.c;
+    if (q.s === sig(P) && Object.values(read(allIds(P))).every(e => !e.err)) render(k, q.w);
+    else { P.last = { sig: q.s, done: false, todo: 0, of: 0, open: [], when: q.w }; $("go-" + k).textContent = `Check my corrections: ${P.short}`; }
+  });
+  return true;
+}
+const units = () => Object.keys(OBJ).forEach(k => Object.keys(QTY).forEach(q => syncUnit(`${k}-${q}`)));
+
+/* ---------- verification code: carries the report's values, so an edited PDF no longer matches ----------
+   It shows that a PDF is as this page made it. It can't show that the values typed here are honest.       */
+/*CODE-START*/
+const SYM = "0123456789.|=~", B62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", EPOCH = Date.UTC(2026, 0, 1);
+const hash = t => { let h = 2166136261; for (const c of t) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const plainName = t => [...t.normalize("NFKD").toLowerCase().replace(/[^\p{L}\p{N}]|\p{Script=Han}/gu, "")].sort().join("");   // tolerant: PDF fonts can alter accents, order and Chinese characters
+const PICK = { u: ["", "mm", "cm", "m"], w: ["", "mm", "cm", "m"], v: ["", "cal", "rul", "tape", "phone", "sw"] }, pick = id => PICK[(id.match(/^(?:time|t\d\w)-[dc]?([uvw])$/) || [])[1]];
+const shiftLeft = (x, n) => { const [a, b = ""] = x.split("."), d = (a + b).padStart(b.length + n + 1, "0"), k = d.length - b.length - n; return d.slice(0, k).replace(/^0+(?=\d)/, "") + "." + d.slice(k); };
+function predicted(id, get) {                                   // a value that normally repeats another one takes one symbol
+  const copy = { ta: "ia", tb: "ib", dtt: "t2a-di", dbp: "t2b-di", ctt: "t2a-ci", cbp: "t2b-ci" }[id]; if (copy) return get(copy);
+  let m = id.match(/^s(\d)$/); if (m) { const t = get("t" + m[1]); return /\d/.test(t) ? shiftLeft(t, 1) : null; }
+  m = id.match(/^(t\d\w-[dc])m(\d)$/); if (m) { const u = { mm: 3, cm: 2 }[get(m[1] + "u")], o = get(m[1] + "o" + m[2]); return u && /\d/.test(o) ? shiftLeft(o, u) : null; }
+  return null;
+}
+function pack(ids, get, name, minutes, parts) {                 // get(id): the number as typed, "" if blank, "~" if unreadable
+  const body = [String(minutes), String(hash(plainName(name)) % 1e6), parts, ...ids.map(id => { const v = get(id); if (pick(id)) return String(pick(id).indexOf(v)); return v !== "" && v !== "~" && predicted(id, get) === v ? "=" : v; })].join("|");
+  const text = body + "|" + String(hash("measurement-lab-2|" + body) % 1e8);
+  let n = 1n; for (const c of text) n = n * 14n + BigInt(SYM.indexOf(c));
+  let out = ""; while (n) { out = B62[Number(n % 62n)] + out; n /= 62n; } return out;
+}
+function unpack(code, ids) {                                    // null if the code itself was altered
+  let n = 0n; for (const c of code) { const k = B62.indexOf(c); if (k < 0) return null; n = n * 62n + BigInt(k); }
+  let text = ""; while (n > 1n) { text = SYM[Number(n % 14n)] + text; n /= 14n; }
+  const f = text.split("|"), sum = f.pop(); if (f.length !== ids.length + 3 || sum !== String(hash("measurement-lab-2|" + f.join("|")) % 1e8)) return null;
+  const raw = Object.fromEntries(ids.map((id, i) => [id, f[i + 3]])), V = {}, get = id => { if (id in V) return V[id]; let v = raw[id]; if (pick(id)) v = pick(id)[v]; return V[id] = v === "=" ? predicted(id, get) : v; };
+  ids.forEach(get); return { minutes: Number(f[0]), name: Number(f[1]), parts: f[2], V };
+}
+/*CODE-END*/
+const STATE = { none: 0, "Not checked yet": 1, ok: 2, fix: 3, "Changed since last check": 4 };
+function reportCode(now) {
+  const get = id => { const raw = $(id).value.trim(); if (F[id].unit === "len" && $(id).disabled) return ""; if (!raw || F[id].unit === "unit") return raw; const e = parse(raw, unitOf(id)); return e.err ? "~" : e.s; };
+  const parts = Object.keys(PARTS).map(k => { const [c, t] = state(k); return String(STATE[c] ?? STATE[t]) + PARTS[k].checks; }).join(".");
+  return pack(Object.keys(F), get, $("i-name").value.trim(), Math.floor((now - EPOCH) / 60000), parts);
+}
+
+/* ---------- report ---------- */
+function report() {
+  const v = id => { const x = $(id).value.trim(); return `<span data-v="${id}">${x ? esc(x) : "(blank)"}</span>`; }, u = id => `${v(id)}${$(id).value.trim() && F[id].unit !== "none" ? " " + unitOf(id) : ""}`, info = id => esc($(id).value.trim()) || "(blank)";
+  const now = new Date(), dt = $("i-date").value ? new Date($("i-date").value + "T12:00").toLocaleDateString() : "(blank)";
+  const kv = (cap, ids) => `<table><caption>${cap}</caption><tbody>${ids.map(id => `<tr><th scope="row">${F[id].label}</th><td>${u(id)}</td></tr>`).join("")}</tbody></table>`;
+  const circles = k => { const { tab, obj, ab } = OBJ[k], un = q => $(`${k}-${q}u`).value || "unit not chosen", m = q => $(`${k}-${q}u`).value === "m", o = (q, i) => m(q) ? "–" : v(`${k}-${q}o${i}`);
+    return `<div><table><caption>${tab}: ${obj}</caption><thead><tr><th scope="col">#</th><th scope="col"><i>d</i> (${un("d")})</th><th scope="col"><i>d</i> (m)</th><th scope="col"><i>C</i> (${un("c")})</th><th scope="col"><i>C</i> (m)</th></tr></thead><tbody>${range(B2).map(i => `<tr><th scope="row">${i}</th><td>${o("d", i)}</td><td>${v(`${k}-dm${i}`)}</td><td>${o("c", i)}</td><td>${v(`${k}-cm${i}`)}</td></tr>`).join("")}<tr><th scope="row" colspan="2">${ab} average (intermediate)</th><td>${v(k + "-di")}</td><td></td><td>${v(k + "-ci")}</td></tr><tr><th scope="row" colspan="2">${ab} average</th><td>${v(k + "-df")}</td><td></td><td>${v(k + "-cf")}</td></tr></tbody></table><p class="devs">${dv(k + "-d", "Diameter device")}<br>${dv(k + "-c", "Circumference device")}</p></div>`; };
+  const dv = (p, what) => `${what}: ${devName(p + "v") || "device not chosen"}, minimum increment ${v(p + "n")}&nbsp;${p === "time-" ? "s" : $(p + "w").value}`;
+  const sa = (id, q) => `<p class="ask"><b>${q}</b></p><div class="written">${$(id).value.trim() ? esc($(id).value.trim()) : "(blank)"}</div>`;
+  $("report").innerHTML = `<h2 id="rep-h" tabindex="-1">Measurement Lab Report</h2>
+    <p><b>Name:</b> ${info("i-name")}<br><b>Lab partners:</b> ${info("i-partners")}<br><b>Course section:</b> ${info("i-section")}<br><b>Lab date:</b> ${dt}<br><b>Report created:</b> ${now.toLocaleString()}</p>
+    <table><caption>Results of online checks</caption><thead><tr><th scope="col">Part</th><th scope="col">Checks used</th><th scope="col">Result</th><th scope="col">Last checked</th></tr></thead><tbody>${Object.keys(PARTS).map(k => { const P = PARTS[k], [c, t] = state(k); return `<tr><th scope="row">${P.title}</th><td>${P.checks}</td><td>${t}${c === "fix" && P.last.open.length && P.last.of > 1 ? `: ${P.last.open.join("; ")}` : ""}</td><td>${P.last ? new Date(P.last.when).toLocaleString([], { dateStyle: "short", timeStyle: "short" }) : "–"}</td></tr>`; }).join("")}</tbody></table>
+    <h3>Part 1: Time</h3>
+    <p class="devs">${dv("time-", "Timing device")}</p>
+    <div class="rgrid"><table><caption>Table 1a: Single beat times</caption><thead><tr><th scope="col">#</th><th scope="col">Time (s)</th></tr></thead><tbody>${range(N).map(i => `<tr><th scope="row">${i}</th><td>${v("m" + i)}</td></tr>`).join("")}<tr><th scope="row">Average (intermediate)</th><td>${v("ia")}</td></tr><tr><th scope="row">Average</th><td>${v("fa")}</td></tr></tbody></table>
+    <div><table><caption>Table 1b: 10 beat times</caption><thead><tr><th scope="col">#</th><th scope="col">10 beats (s)</th><th scope="col">Single beat (s)</th></tr></thead><tbody>${range(K).map(i => `<tr><th scope="row">${i}</th><td>${v("t" + i)}</td><td>${v("s" + i)}</td></tr>`).join("")}<tr><th scope="row" colspan="2">Average (intermediate)</th><td>${v("ib")}</td></tr><tr><th scope="row" colspan="2">Average</th><td>${v("fb")}</td></tr></tbody></table>
+    ${kv("Data Analysis Part 1", ["ta", "tb", "tt", "pa", "pb"])}</div></div>
+    ${sa("sa1", "Which of your measured values is closer to the true value? Is this what you expect? Why may one measurement have been better?")}
+    <h3>Parts 2 and 3: Circles</h3><div class="rgrid">${Object.keys(OBJ).map(circles).join("")}</div>
+    <h3>Data Analysis Parts 2 and 4</h3><div class="rgrid">${kv("Table tennis ball", ["dtt", "ctt", "ktt", "ptt", "err"])}<div>${kv("Ball-pit ball", ["dbp", "cbp", "kbp", "pbp"])}${kv("Slope of circumference vs. diameter", ["sl"])}</div></div>
+    ${sa("sa2", "1. What quantity does the slope of the trend line represent?")}${sa("sa3", "2. Overall, were your results close to actual and expected values? What are some sources of discrepancies?")}
+    <p><b>Submit with this report:</b> a scan of the raw data and handwritten work, and the graph from Excel or Google Sheets.</p>
+    <div class="code"><p><b>Verification code.</b> This records your name, values and check results, so your instructor can confirm that the report wasn’t edited after it was created.</p><p class="mono">LC2: ${reportCode(now)} :LC2</p></div>`;
+}
+function closeReport() { if (!$("report").hidden) { $("report").hidden = true; document.body.classList.remove("reporting"); document.title = TITLE; } }
+const TITLE = document.title;
+const devName = id => $(id).value ? DEVICES[$(id).value].name : "";
+function csvText() {
+  const rows = [["Section", "Quantity", "Value", "Unit"]];
+  Object.keys(PARTS).forEach(k => partIds(PARTS[k]).filter(id => F[id].unit !== "unit" || /v$/.test(id)).forEach(id => rows.push([SEC[F[id].sec], F[id].plain, /v$/.test(id) ? devName(id) : $(id).value.trim(), ["none", "unit"].includes(F[id].unit) ? "" : unitOf(id)])));
+  return rows.map(r => r.map(c => { if (/^[=+@-]/.test(c)) c = "'" + c; return /[",\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c; }).join(",")).join("\r\n");
+}
+let plotE = null;
+function drawPlot(from) {
+  if (from) plotE = from;
+  const E = plotE, a = range(N).map(i => E["m" + i]), b = range(K).map(i => ({ v: E["t" + i].v / 10, dec: E["t" + i].dec + 1 }));
+  const all = [...a, ...b].map(e => e.v).concat(TRUE), lo0 = Math.min(...all), hi0 = Math.max(...all), span = Math.max(hi0 - lo0, 0.05);
+  const step = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5].find(s => span * 1.2 / s <= 5) || 10;
+  const lo = Math.floor((lo0 - span * 0.08) / step) * step, hi = Math.ceil((hi0 + span * 0.08) / step) * step;
+  const W = Math.max(260, Math.round($("plot").clientWidth || 600)), H = 250, L = 16, Rr = 16, X = v => L + (v - lo) / (hi - lo) * (W - L - Rr);
+  let s = "";
+  const dec = step < 0.1 ? 2 : 1;
+  for (let v = lo; v <= hi + EPS; v += step) s += `<line x1="${X(v)}" x2="${X(v)}" y1="200" y2="206" stroke="#1a1a1a"/><text x="${X(v)}" y="221" text-anchor="middle">${v.toFixed(dec)}</text>`;
+  s += `<line x1="${L}" x2="${W - Rr}" y1="200" y2="200" stroke="#1a1a1a" stroke-width="1.5"/><text x="${W / 2}" y="243" text-anchor="middle">Time per beat (s)</text>`;
+  s += `<line x1="${X(TRUE)}" x2="${X(TRUE)}" y1="26" y2="200" stroke="#1a1a1a" stroke-width="2" stroke-dasharray="6 4"/><text x="${Math.min(Math.max(X(TRUE), 40), W - 40)}" y="18" text-anchor="middle">T<tspan dy="4" font-size="11">true</tspan></text>`;
+  const row = (list, base, shape) => { const placed = []; list.forEach(e => { let k = 0; while (placed.some(p => p.k === k && Math.abs(p.x - X(e.v)) < 11)) k++; placed.push({ x: X(e.v), k }); const y = base - k * 11; s += shape === "c" ? `<circle cx="${X(e.v)}" cy="${y}" r="5" fill="#0b5d97" stroke="#fff"/>` : `<rect x="${X(e.v) - 5}" y="${y - 5}" width="10" height="10" fill="#b35c00" stroke="#fff"/>`; }); };
+  row(a, 112, "c"); row(b, 185, "r");
+  const lab = (y, t) => `<text x="${L}" y="${y}" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="4">${t}</text>`;
+  s += lab(42, "<tspan fill='#0b5d97'>●</tspan> Table 1a: single beats") + lab(138, "<tspan fill='#b35c00'>■</tspan> Table 1b: 10 beats ÷ 10");
+  $("plot").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dot plot of your measurements. Described in the graph summary below." font-size="14" font-family="system-ui,Arial,sans-serif" fill="#1a1a1a">${s}</svg>`;
+  const d = l => { const v = l.map(e => e.v), k = Math.max(...l.map(e => e.dec)); return `${Math.min(...v).toFixed(k)} s to ${Math.max(...v).toFixed(k)} s, a spread of ${(Math.max(...v) - Math.min(...v)).toFixed(k)} s`; };
+  $("g-sum").textContent = `The ${N} single beat measurements run from ${d(a)}. The ${K} ten-beat measurements, each divided by 10, run from ${d(b)}. A dashed line marks your calculated true time, ${E.tt.s} s.`;
+}
+
+/* ---------- events ---------- */
+build(); units();
+if (restore()) $("saved").textContent = "Your saved work from this browser has been restored.";
+else $("saved").textContent = "Your work will be saved in this browser as you go. It isn’t sent anywhere.";
+progress();
+let st; const later = () => { clearTimeout(st); st = setTimeout(() => { save(); progress(); }, 400); };
+document.addEventListener("input", e => {
+  const id = e.target.id; touched = true; closeReport();
+  if (F[id]) { clearMark(id); if (F[id].unit === "unit" && /-[dc]u$/.test(id)) syncUnit(F[id].q, true); }
+  if (id === "i-name") { $(id).removeAttribute("aria-invalid"); $("e-i-name").textContent = ""; $(id).removeAttribute("aria-describedby"); }
+  later();
+});
+Object.keys(PARTS).forEach(k => {
+  $("form-" + k).addEventListener("submit", e => { e.preventDefault(); check(k); });
+  $("form-" + k).addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT") e.preventDefault(); });   // Enter in a box never uses up a check
+  $("go-" + k).addEventListener("click", e => { if (e.detail > 1) e.preventDefault(); });                                          // nor does a double-click
+});
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return; const t = $(a.getAttribute("href").slice(1)); if (t) { e.preventDefault(); t.scrollIntoView({ block: /^h-/.test(t.id) ? "start" : "center" }); t.focus({ preventScroll: true }); } });
+$("make").addEventListener("click", () => {
+  const n = $("i-name").value.trim();
+  if (!n) { $("i-name").setAttribute("aria-invalid", "true"); $("e-i-name").textContent = "Enter your name for the report"; $("i-name").setAttribute("aria-describedby", "e-i-name"); $("i-name").focus(); return; }
+  save(); progress(); report(); $("report").hidden = false; document.body.classList.add("reporting");
+  document.title = `Measurement Lab Report ${n.replace(/[^\p{L}\p{N} _-]/gu, "")}`;            // browsers suggest this as the file name
+  $("rep-h").focus(); setTimeout(() => window.print(), 100);
+});
+$("csv").addEventListener("click", () => {
+  const u = URL.createObjectURL(new Blob(["\ufeff" + csvText()], { type: "text/csv" })), a = document.createElement("a");
+  a.href = u; a.download = "measurement-lab-data.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); say("Data file downloaded.");
+});
+$("erase").addEventListener("click", () => { $("confirm").hidden = false; $("no").focus(); });
+$("no").addEventListener("click", () => { $("confirm").hidden = true; $("erase").focus(); });
+$("yes").addEventListener("click", () => {
+  clearTimeout(st); [...Object.keys(F), ...TEXTS, ...INFO].forEach(id => $(id).value = ""); Object.keys(F).forEach(clearMark); units(); closeReport();
+  Object.keys(PARTS).forEach(k => { const P = PARTS[k]; P.checks = 0; P.last = null; P.all.forEach(s => $("fb-" + s).innerHTML = ""); if (P.help === "minimal") $(`fb-${k}-all`).innerHTML = ""; $("summary-" + k).hidden = true; $("go-" + k).textContent = `Check my work: ${P.short}`; });
+  $("graphbox").hidden = true; $("confirm").hidden = true; $("report").innerHTML = ""; touched = false;
+  try { localStorage.removeItem(KEY); } catch (e) { /* nothing was saved */ }
+  $("saved").textContent = "Your work has been erased from this browser."; progress(); $("h-prog").focus(); say("Your work has been erased.");
+});
+window.addEventListener("pagehide", () => { if (touched) save(); });
+window.addEventListener("beforeunload", e => { if (touched && !canSave) e.preventDefault(); });
+let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (!$("graphbox").hidden) drawPlot(); }, 150); });
+</script>
+</body>
+</html>
