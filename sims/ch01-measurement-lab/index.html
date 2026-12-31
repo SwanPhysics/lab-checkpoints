@@ -65,7 +65,6 @@
   .panel h2 { margin-top:0; }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   .muted { color:var(--muted); font-size:.92rem; }
-  #plot svg { display:block; width:100%; height:auto; background:#fff; border:1px solid var(--line); }
   [hidden] { display:none !important; }
   @media (max-width:30rem) { html { font-size:100%; } .measured thead th { font-size:.88rem; } th,td { padding:.3rem .35rem; } .eq { margin-left:0; } }
   textarea { font:inherit; width:100%; min-height:7.5rem; padding:.5rem; border:2px solid var(--edge); border-radius:.3rem; background:#fff; color:var(--ink); resize:vertical; }
@@ -737,7 +736,6 @@ function build() {
     const P = PARTS[k];
     $("form-" + k).insertAdjacentHTML("beforeend", `<div class="btns noprint"><button type="submit" class="primary" id="go-${k}">Check my work: ${P.short}</button></div>`);
     $("out-" + k).innerHTML = `<section class="panel" id="summary-${k}" aria-labelledby="sum-h-${k}" hidden><h2 id="sum-h-${k}" tabindex="-1"></h2><div id="sum-b-${k}"></div></section>`
-      + (k === "p1" ? `<section id="graphbox" aria-labelledby="g-h" hidden><h3 id="g-h">Your measurements, as time per beat</h3><div id="plot"></div><p><strong>Graph summary:</strong> <span id="g-sum"></span></p></section>` : "")
       + `<p class="up noprint"><a href="#h-prog">↑ Back to your progress</a></p>`;
   });
   $("prog").innerHTML = Object.keys(PARTS).map(k => `<li><a href="#h-${k}">${PARTS[k].title}</a><span id="st-${k}"></span></li>`).join("") + `<li><a href="#h-submit">Report and Canvas submission</a><span id="st-sa"></span></li>`;
@@ -831,7 +829,6 @@ function render(k, when) {
   $("go-" + k).textContent = `Check my corrections: ${P.short}`;
   P.last = { sig: sig(P), done, todo: todo.length, of: secs.length, open: minimal ? [] : todo.map(s => SEC[s]), when: when || Date.now() };
   $("summary-" + k).hidden = false;
-  if (k === "p1") { $("graphbox").hidden = !done; if (done) drawPlot(X.E); }
   progress();
 }
 function incomplete(k, E, bad) {
@@ -957,27 +954,6 @@ function csvText() {
   Object.keys(PARTS).forEach(k => partIds(PARTS[k]).filter(id => F[id].unit !== "unit" || /v$/.test(id)).forEach(id => rows.push([SEC[F[id].sec], F[id].plain, /v$/.test(id) ? devName(id) : $(id).value.trim(), ["none", "unit"].includes(F[id].unit) ? "" : unitOf(id)])));
   return rows.map(r => r.map(c => { if (/^[=+@-]/.test(c)) c = "'" + c; return /[",\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c; }).join(",")).join("\r\n");
 }
-let plotE = null;
-function drawPlot(from) {
-  if (from) plotE = from;
-  const E = plotE, a = range(N).map(i => E["m" + i]), b = range(K).map(i => ({ v: E["t" + i].v / 10, dec: E["t" + i].dec + 1 }));
-  const all = [...a, ...b].map(e => e.v).concat(TRUE), lo0 = Math.min(...all), hi0 = Math.max(...all), span = Math.max(hi0 - lo0, 0.05);
-  const step = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5].find(s => span * 1.2 / s <= 5) || 10;
-  const lo = Math.floor((lo0 - span * 0.08) / step) * step, hi = Math.ceil((hi0 + span * 0.08) / step) * step;
-  const W = Math.max(260, Math.round($("plot").clientWidth || 600)), H = 250, L = 16, Rr = 16, X = v => L + (v - lo) / (hi - lo) * (W - L - Rr);
-  let s = "";
-  const dec = step < 0.1 ? 2 : 1;
-  for (let v = lo; v <= hi + EPS; v += step) s += `<line x1="${X(v)}" x2="${X(v)}" y1="200" y2="206" stroke="#1a1a1a"/><text x="${X(v)}" y="221" text-anchor="middle">${v.toFixed(dec)}</text>`;
-  s += `<line x1="${L}" x2="${W - Rr}" y1="200" y2="200" stroke="#1a1a1a" stroke-width="1.5"/><text x="${W / 2}" y="243" text-anchor="middle">Time per beat (s)</text>`;
-  s += `<line x1="${X(TRUE)}" x2="${X(TRUE)}" y1="26" y2="200" stroke="#1a1a1a" stroke-width="2" stroke-dasharray="6 4"/><text x="${Math.min(Math.max(X(TRUE), 40), W - 40)}" y="18" text-anchor="middle">T<tspan dy="4" font-size="11">true</tspan></text>`;
-  const row = (list, base, shape) => { const placed = []; list.forEach(e => { let k = 0; while (placed.some(p => p.k === k && Math.abs(p.x - X(e.v)) < 11)) k++; placed.push({ x: X(e.v), k }); const y = base - k * 11; s += shape === "c" ? `<circle cx="${X(e.v)}" cy="${y}" r="5" fill="#0b5d97" stroke="#fff"/>` : `<rect x="${X(e.v) - 5}" y="${y - 5}" width="10" height="10" fill="#b35c00" stroke="#fff"/>`; }); };
-  row(a, 112, "c"); row(b, 185, "r");
-  const lab = (y, t) => `<text x="${L}" y="${y}" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="4">${t}</text>`;
-  s += lab(42, "<tspan fill='#0b5d97'>●</tspan> Table 1a: single beats") + lab(138, "<tspan fill='#b35c00'>■</tspan> Table 1b: 10 beats ÷ 10");
-  $("plot").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dot plot of your measurements. Described in the graph summary below." font-size="14" font-family="system-ui,Arial,sans-serif" fill="#1a1a1a">${s}</svg>`;
-  const d = l => { const v = l.map(e => e.v), k = Math.max(...l.map(e => e.dec)); return `${Math.min(...v).toFixed(k)} s to ${Math.max(...v).toFixed(k)} s, a spread of ${(Math.max(...v) - Math.min(...v)).toFixed(k)} s`; };
-  $("g-sum").textContent = `The ${N} single beat measurements run from ${d(a)}. The ${K} ten-beat measurements, each divided by 10, run from ${d(b)}. A dashed line marks your calculated true time, ${E.tt.s} s.`;
-}
 
 /* ---------- events ---------- */
 build(); units();
@@ -1013,13 +989,12 @@ $("no").addEventListener("click", () => { $("confirm").hidden = true; $("erase")
 $("yes").addEventListener("click", () => {
   clearTimeout(st); [...Object.keys(F), ...TEXTS, ...INFO].forEach(id => $(id).value = ""); Object.keys(F).forEach(clearMark); units(); closeReport();
   Object.keys(PARTS).forEach(k => { const P = PARTS[k]; P.checks = 0; P.last = null; P.all.forEach(s => $("fb-" + s).innerHTML = ""); if (P.help === "minimal") $(`fb-${k}-all`).innerHTML = ""; $("summary-" + k).hidden = true; $("go-" + k).textContent = `Check my work: ${P.short}`; });
-  $("graphbox").hidden = true; $("confirm").hidden = true; $("report").innerHTML = ""; touched = false;
+  $("confirm").hidden = true; $("report").innerHTML = ""; touched = false;
   try { localStorage.removeItem(KEY); } catch (e) { /* nothing was saved */ }
   $("saved").textContent = "Your work has been erased from this browser."; progress(); $("h-prog").focus(); say("Your work has been erased.");
 });
 window.addEventListener("pagehide", () => { if (touched) save(); });
 window.addEventListener("beforeunload", e => { if (touched && !canSave) e.preventDefault(); });
-let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (!$("graphbox").hidden) drawPlot(); }, 150); });
 </script>
 </body>
 </html>
